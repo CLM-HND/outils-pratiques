@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compteur de caractères et de mots en ligne (gratuit) — Outils pratiques</title>
+<meta name="description" content="Compte les caractères (avec ou sans espaces), les mots, les phrases et le temps de lecture d'un texte. Limites X, Instagram, LinkedIn, SMS et SEO en direct. Gratuit, sans inscription.">
+<link rel="canonical" href="https://outils-pratiques.vercel.app/outils/compteur-caracteres/">
+<meta property="og:title" content="Compteur de caractères et de mots — gratuit">
+<meta property="og:description" content="Caractères, mots, temps de lecture et limites des réseaux sociaux, en direct dans ton navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161b'/%3E%3Cpath d='M19.3 7.3a5.3 5.3 0 0 0-7 7L5.3 21.3l5.4 5.4 7-7a5.3 5.3 0 0 0 7-7l-3.2 3.2-3.5-.8-.8-3.5z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+.app.cc{grid-template-columns:minmax(0,1fr) 360px}
+.editor{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.box:focus-within{border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 6%,transparent)}
+.box.over{border-color:#e5484d}
+.tools-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tools-bar .grp{display:flex;gap:6px;flex-wrap:wrap}
+.mini{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;font-weight:500;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.mini:hover{border-color:var(--ink)}
+.mini:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line)}
+.mini svg{width:16px;height:16px}
+.mini.ok{background:#e7f8ef;border-color:#10b981;color:#047857}
+@media (prefers-color-scheme:dark){.mini.ok{background:#0f2e22;color:#6ee7b7}}
+.area{position:relative}
+textarea#txt{display:block;width:100%;min-height:340px;resize:vertical;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;line-height:1.65;padding:18px 20px}
+textarea#txt:focus{outline:none}
+.empty{position:absolute;inset:18px 20px auto;pointer-events:none;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--display);font-size:20px;letter-spacing:-.01em;margin-bottom:4px}
+.empty .keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:13.5px}
+.empty .keys span{background:var(--soft);border-radius:8px;padding:5px 9px}
+kbd{font:600 12px var(--sans);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+.limit{padding:14px 18px 16px;border-top:1px solid var(--line);background:var(--soft)}
+.limit-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;margin-bottom:9px}
+.limit-top b{font-variant-numeric:tabular-nums}
+.limit-top .rest{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.limit-top .rest.bad{color:#e5484d;font-weight:600}
+.meter{height:8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:inherit;background:var(--c-texte);transition:width .2s,background .2s}
+.meter i.warn{background:var(--c-productivite)}
+.meter i.bad{background:#e5484d}
+.side{display:flex;flex-direction:column;gap:22px;position:sticky;top:84px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.big{grid-column:1/-1;background:color-mix(in srgb,var(--c-texte) 12%,var(--panel));display:flex;justify-content:space-between;align-items:end}
+.stat.big b{font-size:44px;color:color-mix(in srgb,var(--c-texte) 80%,var(--ink))}
+.stat.big small{font-size:13px;color:var(--muted);text-align:right}
+.targets{display:flex;flex-wrap:wrap;gap:6px}
+.targets .chip{font-size:13.5px;padding:7px 12px}
+.targets .chip em{font-style:normal;font-size:12px;opacity:.7;font-variant-numeric:tabular-nums}
+.custom-lim{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--muted)}
+.custom-lim[hidden]{display:none}
+.custom-lim input{width:110px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.custom-lim input:focus{outline:none;border-color:var(--ink)}
+.kw{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.kw li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px}
+.kw li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.kw li em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.kw li i{grid-column:1/-1;height:4px;border-radius:99px;background:color-mix(in srgb,var(--c-texte) 55%,transparent)}
+.kw-empty{font-size:14px;color:var(--muted);margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;display:flex;gap:8px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px}
+.related{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:900px){
+  .app.cc{grid-template-columns:minmax(0,1fr)}
+  .side{position:static}
+  textarea#txt{min-height:240px}
+}
+@media (max-width:520px){
+  .stat.big b{font-size:38px}
+  .tools-bar .mini .t{display:none}
+  .empty .keys{display:none}
+}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" data-icon="logo"></span>Outils pratiques</a>
+  <nav><a href="/#outils">Les outils</a><a href="/#pourquoi" class="hide-sm">Pourquoi nous</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">Accueil</a> › <a href="/#outils">Texte</a> › Compteur de caractères</div>
+  <div class="tool-hero">
+    <span class="ic" style="background:var(--c-texte)" data-icon="compteur"></span>
+    <div>
+      <h1>Compteur de caractères et de mots</h1>
+      <p>Colle ou tape ton texte : caractères, mots, temps de lecture et place restante pour X, Instagram, LinkedIn ou un SMS s'affichent en direct. Rien n'est envoyé sur internet.</p>
+    </div>
+  </div>
+
+  <div class="app cc">
+    <div class="editor">
+      <div class="box" id="box">
+        <div class="tools-bar">
+          <div class="grp">
+            <button class="mini" id="paste" type="button" title="Coller le presse-papiers"><span data-icon="paste"></span><span class="t">Coller</span></button>
+            <button class="mini" id="copy" type="button" disabled title="Copier le texte"><span data-icon="copy"></span><span class="t">Copier</span></button>
+            <button class="mini" id="clear" type="button" disabled title="Effacer le texte"><span data-icon="trash"></span><span class="t">Effacer</span></button>
+          </div>
+          <div class="grp">
+            <button class="mini" id="trim" type="button" disabled title="Supprimer les espaces en double et les lignes vides">Nettoyer les espaces</button>
+          </div>
+        </div>
+        <div class="area">
+          <label for="txt" class="sr">Ton texte</label>
+          <textarea id="txt" spellcheck="true" aria-describedby="limitTxt"></textarea>
+          <div class="empty" id="empty">
+            <b>Colle ou écris ton texte ici</b>
+            Le comptage se met à jour à chaque lettre.
+            <div class="keys"><span><kbd>Ctrl</kbd> + <kbd>V</kbd> pour coller</span><span>ou glisse un fichier .txt</span></div>
+          </div>
+        </div>
+        <div class="limit">
+          <div class="limit-top"><span id="limitName">Post X (Twitter)</span><span class="rest" id="limitTxt" aria-live="polite">280 caractères restants</span></div>
+          <div class="meter" role="progressbar" aria-label="Utilisation de la limite" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterBox"><i id="meter"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="panel controls">
+        <div class="field">
+          <span class="lbl">Le compte</span>
+          <div class="stats">
+            <div class="stat big"><div><b id="sChars">0</b><span>caractères</span></div><small id="sNoSp">0 sans espaces</small></div>
+            <div class="stat"><b id="sWords">0</b><span>mots</span></div>
+            <div class="stat"><b id="sSent">0</b><span>phrases</span></div>
+            <div class="stat"><b id="sPara">0</b><span>paragraphes</span></div>
+            <div class="stat"><b id="sRead">0 s</b><span>de lecture</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="lbl">La limite à respecter</span>
+          <div class="targets" id="targets"></div>
+          <label class="custom-lim" id="customRow" hidden>Limite : <input type="number" id="customLim" min="1" max="1000000" value="500" inputmode="numeric"> caractères</label>
+        </div>
+
+        <div class="field">
+          <span class="lbl">Mots les plus utilisés</span>
+          <ul class="kw" id="kw"></ul>
+          <p class="kw-empty" id="kwEmpty">Les mots qui reviennent le plus apparaîtront ici (hors petits mots comme « le », « de », « et »).</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="content">
+    <h2>Les limites de caractères à connaître</h2>
+    <p>Les valeurs utilisées par l'outil, espaces et ponctuation compris. Elles sont indicatives : les plateformes peuvent les faire évoluer.</p>
+    <div class="table-wrap"><table class="sizes">
+      <thead><tr><th>Support</th><th>Ce qui est limité</th><th>Limite</th></tr></thead>
+      <tbody>
+        <tr><td>X (Twitter)</td><td>Post d'un compte gratuit</td><td>280</td></tr>
+        <tr><td>Bluesky</td><td>Post</td><td>300</td></tr>
+        <tr><td>Threads</td><td>Post</td><td>500</td></tr>
+        <tr><td>Instagram</td><td>Légende d'une publication</td><td>2 200</td></tr>
+        <tr><td>LinkedIn</td><td>Post</td><td>3 000</td></tr>
+        <tr><td>SMS</td><td>Un message sans accents spéciaux ni emoji</td><td>160</td></tr>
+        <tr><td>Google</td><td>Balise title visible (environ)</td><td>60</td></tr>
+        <tr><td>Google</td><td>Meta description visible (environ)</td><td>155</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Comment sont comptés les caractères ?</h2>
+    <p>Chaque lettre, chiffre, espace, signe de ponctuation et retour à la ligne compte pour un caractère. Un emoji compte aussi pour un seul caractère visible, même s'il est composé de plusieurs symboles (👍🏽, 👨‍👩‍👧). Le chiffre « sans espaces » retire les espaces, tabulations et retours à la ligne.</p>
+    <p>Pour un <strong>post X</strong>, l'outil applique les règles de X : un lien compte toujours pour 23 caractères, et un emoji en compte 2. Pour un <strong>SMS</strong>, il indique le nombre de messages : 160 caractères pour un SMS simple, mais 70 seulement dès qu'il contient un emoji ou un caractère hors de l'alphabet SMS (comme « œ » ou « ê »). Au-delà, le texte est découpé en plusieurs SMS de 153 ou 67 caractères.</p>
+    <p>Le <strong>temps de lecture</strong> est calculé sur une base de 230 mots par minute, une vitesse moyenne de lecture silencieuse pour un adulte.</p>
+
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details open><summary>Les espaces comptent-ils comme des caractères ?</summary><p>Oui, dans presque tous les cas : réseaux sociaux, SMS, formulaires et consignes « 1 500 caractères espaces compris ». Si une consigne précise « espaces non compris », regarde le chiffre « sans espaces » sous le total.</p></details>
+      <details><summary>Combien de mots fait une page ?</summary><p>Une page Word en police 12 et interligne simple contient environ 500 mots, soit à peu près 3 000 caractères espaces compris. Avec un interligne double, compte plutôt 250 mots par page.</p></details>
+      <details><summary>Comment sont comptés les mots ?</summary><p>Un mot est une suite de lettres ou de chiffres. Les mots avec trait d'union (« peut-être ») ou apostrophe (« aujourd'hui ») comptent pour un seul mot, comme dans Word. La ponctuation seule ne compte pas.</p></details>
+      <details><summary>Mon texte est-il enregistré ou envoyé quelque part ?</summary><p>Non. Le comptage se fait dans ton navigateur, sur ton appareil. Le texte n'est envoyé à aucun serveur et disparaît quand tu fermes la page.</p></details>
+      <details><summary>Pourquoi X compte-t-il plus de caractères que l'outil ?</summary><p>Si tu as choisi « Post X », l'outil applique déjà les règles de X (liens à 23 caractères, emojis à 2). Le gros chiffre en haut à droite reste le nombre de caractères réels, d'où l'écart possible entre les deux.</p></details>
+    </div>
+
+    <h2>D'autres outils</h2>
+  </div>
+  <div class="related" id="related"></div>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© 2026 Outils pratiques — gratuit, sans compte, sans pistage.</span>
+  <a href="/">Voir tous les outils</a>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const txt=$("txt");
+const fmt=n=>n.toLocaleString("fr-FR");
+const seg=("Segmenter" in Intl)?new Intl.Segmenter("fr",{granularity:"grapheme"}):null;
+const graphemes=s=>seg?[...seg.segment(s)].map(x=>x.segment):Array.from(s);
+const isEmoji=g=>/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g);
+
+const TARGETS=[
+  {id:"x",name:"Post X (Twitter)",short:"X",lim:280,mode:"x"},
+  {id:"bsky",name:"Post Bluesky",short:"Bluesky",lim:300},
+  {id:"threads",name:"Post Threads",short:"Threads",lim:500},
+  {id:"insta",name:"Légende Instagram",short:"Instagram",lim:2200},
+  {id:"li",name:"Post LinkedIn",short:"LinkedIn",lim:3000},
+  {id:"sms",name:"SMS",short:"SMS",lim:160,mode:"sms"},
+  {id:"title",name:"Balise title (SEO)",short:"Title SEO",lim:60},
+  {id:"meta",name:"Meta description (SEO)",short:"Meta desc.",lim:155},
+  {id:"custom",name:"Limite perso",short:"Perso",lim:500}
+];
+let target=TARGETS[0];
+
+// Alphabet SMS GSM 03.38 (table de base + extension, qui compte double)
+const GSM="@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+const GSM_EXT="^{}\\[~]|€\f";
+
+const STOP=new Set("a à au aux avec ce ces cet cette ci d dans de des du elle elles en est et eux il ils je j l la le les leur leurs lui m ma mais me mes moi mon même n ne ni nos notre nous on ont ou où par pas pour qu que qui s sa se ses si son sont sur t ta te tes toi ton tu un une vos votre vous y été être avoir fait c ça plus moins aussi bien comme tout tous toute toutes très sans sous entre donc car or alors cela ceci dont the and of to in is it for on that this with as are be or an".split(" "));
+
+function analyse(s){
+  const g=graphemes(s);
+  const chars=g.length;
+  const noSp=g.filter(c=>!/^\s+$/u.test(c)).length;
+  const words=s.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu)||[];
+  const t=s.trim();
+  const sent=t?(t.match(/[^.!?…]+(?:[.!?…]+|$)/gu)||[]).filter(x=>/[\p{L}\p{N}]/u.test(x)).length:0;
+  const para=t?t.split(/\n\s*\n+/).filter(p=>p.trim()).length:0;
+  return {g,chars,noSp,words,sent,para};
+}
+function xCount(s){
+  let n=0;const urls=/https?:\/\/\S+|\bwww\.\S+/gi;let last=0,m;
+  const add=part=>{for(const c of graphemes(part)){n+=isEmoji(c)||/[ᄀ-ᇿ⺀-꓏가-힯豈-﫿＀-￯]/u.test(c)?2:1}};
+  while((m=urls.exec(s))){add(s.slice(last,m.index));n+=23;last=m.index+m[0].length}
+  add(s.slice(last));return n;
+}
+function smsInfo(s){
+  let gsm=true,units=0;
+  for(const ch of Array.from(s)){if(GSM.includes(ch))units++;else if(GSM_EXT.includes(ch))units+=2;else{gsm=false;break}}
+  if(!gsm)units=s.length; // UCS-2 : unités de 16 bits
+  const single=gsm?160:70,multi=gsm?153:67;
+  const parts=units===0?0:units<=single?1:Math.ceil(units/multi);
+  return {gsm,units,single,multi,parts};
+}
+function readTime(w){
+  const sec=Math.round(w/230*60);
+  if(sec<60)return sec+" s";
+  const m=Math.floor(sec/60),r=sec%60;
+  return m+" min"+(r&&m<10?" "+String(r).padStart(2,"0"):"");
+}
+
+function update(){
+  const s=txt.value,a=analyse(s);
+  $("empty").hidden=!!s;
+  ["copy","clear","trim"].forEach(id=>$(id).disabled=!s);
+  $("sChars").textContent=fmt(a.chars);
+  $("sNoSp").textContent=fmt(a.noSp)+" sans espaces";
+  $("sWords").textContent=fmt(a.words.length);
+  $("sSent").textContent=fmt(a.sent);
+  $("sPara").textContent=fmt(a.para);
+  $("sRead").textContent=readTime(a.words.length);
+
+  // Limite
+  let used=a.chars,lim=target.lim,label;
+  if(target.id==="custom")lim=Math.max(1,parseInt($("customLim").value)||1);
+  if(target.mode==="x")used=xCount(s);
+  if(target.mode==="sms"){
+    const k=smsInfo(s);used=k.units;
+    lim=k.parts<=1?k.single:k.parts*k.multi;
+    const kind=k.gsm?"SMS standard":"Unicode (accent spécial ou emoji)";
+    label=k.parts<=1
+      ?`${fmt(k.single-used)} restants · 1 SMS · ${kind}`
+      :`${k.parts} SMS · ${fmt(lim-used)} restants avant le ${k.parts+1}e · ${kind}`;
+    if(!s)label=`160 caractères par SMS · 70 avec emoji`;
+  }
+  const rest=lim-used,pct=Math.min(100,used/lim*100);
+  if(!label)label=rest>=0?`${fmt(rest)} caractère${Math.abs(rest)>1?"s":""} restant${Math.abs(rest)>1?"s":""} sur ${fmt(lim)}`:`${fmt(-rest)} caractère${-rest>1?"s":""} en trop (max ${fmt(lim)})`;
+  const over=target.mode!=="sms"&&rest<0;
+  $("limitName").textContent=target.id==="custom"?`Limite perso · ${fmt(used)}`:`${target.name} · ${fmt(used)}`;
+  $("limitTxt").textContent=label;
+  $("limitTxt").classList.toggle("bad",over);
+  $("box").classList.toggle("over",over);
+  const m=$("meter");m.style.width=(target.mode==="sms"&&s?(used/lim*100):pct)+"%";
+  m.className=over?"bad":pct>=90&&target.mode!=="sms"?"warn":"";
+  $("meterBox").setAttribute("aria-valuenow",Math.round(pct));
+
+  // Mots fréquents
+  const freq=new Map();
+  a.words.forEach(w=>{const k=w.toLowerCase().replace(/’/g,"'");if(k.length<3||STOP.has(k)||/^\d+$/.test(k))return;freq.set(k,(freq.get(k)||0)+1)});
+  const top=[...freq].filter(([,n])=>n>1).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).slice(0,5);
+  const max=top[0]?.[1]||1;
+  $("kw").innerHTML=top.map(([w,n])=>`<li><span></span><em>${n} fois · ${(n/a.words.length*100).toLocaleString("fr-FR",{maximumFractionDigits:1})} %</em><i style="width:${Math.max(6,n/max*100)}%"></i></li>`).join("");
+  [...$("kw").children].forEach((li,i)=>li.querySelector("span").textContent=top[i][0]);
+  $("kwEmpty").hidden=top.length>0;
+}
+
+$("targets").innerHTML=TARGETS.map(t=>`<button type="button" class="chip" data-t="${t.id}" aria-pressed="${t===target}">${t.short}${t.id!=="custom"?` <em>${fmt(t.lim)}</em>`:""}</button>`).join("");
+$("targets").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;
+  target=TARGETS.find(t=>t.id===b.dataset.t);
+  document.querySelectorAll("#targets .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("customRow").hidden=target.id!=="custom";if(target.id==="custom")$("customLim").focus();
+  try{localStorage.setItem("cc-target",target.id)}catch(_){}
+  update()});
+$("customLim").addEventListener("input",update);
+try{const saved=localStorage.getItem("cc-target");const t=TARGETS.find(x=>x.id===saved);if(t&&t.id!=="custom")$("targets").querySelector(`[data-t="${t.id}"]`).click()}catch(_){}
+
+txt.addEventListener("input",update);
+
+let toastT;
+function toast(msg,ic="check"){const t=$("toast");t.innerHTML=icon(ic)+"<span></span>";t.lastChild.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),1800)}
+function flash(btn,label){const t=btn.querySelector(".t"),old=t?t.textContent:null;btn.classList.add("ok");if(t)t.textContent=label;setTimeout(()=>{btn.classList.remove("ok");if(t)t.textContent=old},1400)}
+
+$("paste").onclick=async()=>{
+  try{const s=await navigator.clipboard.readText();if(!s){toast("Le presse-papiers est vide","texte");return}
+    txt.focus();txt.setRangeText(s,txt.selectionStart,txt.selectionEnd,"end");update();flash($("paste"),"Collé");toast("Texte collé")}
+  catch(_){txt.focus();toast("Utilise Ctrl + V (ou ⌘ + V) pour coller","texte")}
+};
+$("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(txt.value)}catch(_){const e=txt.selectionEnd;txt.select();document.execCommand("copy");txt.setSelectionRange(e,e)}
+  flash($("copy"),"Copié");toast("Texte copié")
+};
+let undo=null;
+$("clear").onclick=()=>{undo=txt.value;txt.value="";update();txt.focus();
+  const t=$("toast");t.innerHTML=icon("trash")+"<span>Texte effacé</span>";t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600)};
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"&&undo!==null&&!txt.value){e.preventDefault();txt.value=undo;undo=null;update()}});
+$("trim").onclick=()=>{const before=txt.value;
+  txt.value=before.replace(/[ \t ]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  update();const d=graphemes(before).length-graphemes(txt.value).length;
+  toast(d>0?`${fmt(d)} caractère${d>1?"s":""} superflu${d>1?"s":""} retiré${d>1?"s":""}`:"Aucun espace en trop")};
+
+// Glisser-déposer d'un fichier texte
+["dragover","dragenter"].forEach(ev=>txt.addEventListener(ev,e=>{if([...e.dataTransfer.types].includes("Files")){e.preventDefault();$("box").style.borderColor="var(--c-texte)"}}));
+["dragleave","drop"].forEach(ev=>txt.addEventListener(ev,()=>$("box").style.borderColor=""));
+txt.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(!f)return;e.preventDefault();
+  if(!/^text\/|\.(txt|md|csv|html?)$/i.test(f.type||f.name)){toast("Seuls les fichiers texte (.txt, .md…) sont acceptés","texte");return}
+  f.text().then(s=>{txt.value=s;update();toast(`« ${f.name} » chargé`)})});
+
+update();
+
+fetch("/tools.json").then(r=>r.json()).then(l=>{
+  const others=l.filter(t=>t.slug!=="compteur-caracteres").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const el=$("related");
+  if(!others.length)return;
+  el.innerHTML=others.map(t=>`<a class="tool-card" href="/outils/${t.slug}/"><span class="ic" style="background:var(--c-${t.categorie})">${icon(t.icone||t.categorie)}</span><h3></h3><p></p><span class="go">Utiliser l'outil ${icon("arrow")}</span></a>`).join("");
+  [...el.children].forEach((a,i)=>{a.querySelector("h3").textContent=others[i].titre;a.querySelector("p").textContent=others[i].description});
+});
+</script>
+</body>
+</html>

@@ -6,5 +6,13 @@
     "categorie": "images",
     "icone": "resize",
     "date": "2026-11-13"
+  },
+  {
+    "slug": "compteur-caracteres",
+    "titre": "Compteur de caractères et de mots",
+    "description": "Compte caractères, mots et temps de lecture en direct, avec les limites X, Instagram, LinkedIn, SMS et SEO.",
+    "categorie": "texte",
+    "icone": "compteur",
+    "date": "2026-11-19"
   }
 ]
