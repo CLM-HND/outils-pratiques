@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vérificateur de contraste de couleurs WCAG / RGAA (gratuit) — Outils pratiques</title>
+<meta name="description" content="Vérifie le contraste entre la couleur du texte et du fond : ratio WCAG, niveaux AA et AAA, aperçu en direct et correction automatique de la couleur. Gratuit, sans inscription.">
+<link rel="canonical" href="https://outils-pratiques.vercel.app/outils/verificateur-contraste-couleurs/">
+<meta property="og:title" content="Vérificateur de contraste de couleurs — WCAG AA et AAA">
+<meta property="og:description" content="Ratio de contraste, niveaux AA / AAA et couleur corrigée en un clic, directement dans ton navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161b'/%3E%3Cpath d='M19.3 7.3a5.3 5.3 0 0 0-7 7L5.3 21.3l5.4 5.4 7-7a5.3 5.3 0 0 0 7-7l-3.2 3.2-3.5-.8-.8-3.5z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+.cfield{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid transparent;border-radius:14px;padding:6px;transition:border-color .15s,background .15s}
+.cfield:focus-within{border-color:var(--ink);background:var(--panel)}
+.cfield.bad{border-color:#e5484d}
+.swatch{position:relative;width:46px;height:46px;border-radius:10px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12);cursor:pointer;overflow:hidden}
+.swatch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.swatch:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.hex{flex:1;min-width:0;border:0;background:none;font:600 18px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--ink);padding:10px 4px;text-transform:uppercase}
+.hex:focus{outline:none}
+.icon-btn{width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.icon-btn:hover{border-color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.ok{background:#e7f8ef;border-color:#10b981;color:#047857}
+@media (prefers-color-scheme:dark){.icon-btn.ok{background:#0f2e22;color:#6ee7b7}}
+.sub{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-top:8px;padding-inline:4px;font-variant-numeric:tabular-nums}
+.sub .err{color:#e5484d;font-weight:600}
+.swap-row{display:flex;justify-content:center;margin:-8px 0}
+.swap-row .btn{padding:8px 14px;font-size:14px;border-radius:999px}
+.swap-row .btn svg{width:16px;height:16px;transform:rotate(90deg)}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.preset{display:flex;align-items:center;gap:9px;font:inherit;font-size:13.5px;font-weight:500;text-align:left;padding:7px 10px 7px 7px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-width:0}
+.preset:hover{border-color:var(--ink)}
+.preset i{flex-shrink:0;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--sans);font-style:normal;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
+.preset span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip{font-size:13px;color:var(--muted);margin:0}
+kbd{font:600 12px var(--sans);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink)}
+.stage{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 24px;align-items:center}
+.ratio{font-family:var(--display);font-weight:800;font-size:64px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ratio small{font-size:.45em;color:var(--muted);font-weight:600;margin-left:2px}
+.verdict b{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.verdict b svg{width:15px;height:15px}
+.verdict p{margin:0;color:var(--muted);font-size:15px}
+.lv-great b{background:#e7f8ef;color:#047857}.lv-ok b{background:#e8f1ff;color:#1d4ed8}.lv-mid b{background:#fff4dd;color:#a15c00}.lv-bad b{background:#ffe6e6;color:#c4262e}
+@media (prefers-color-scheme:dark){.lv-great b{background:#0f2e22;color:#6ee7b7}.lv-ok b{background:#14233f;color:#93b8ff}.lv-mid b{background:#33260b;color:#fbbf4b}.lv-bad b{background:#3a1416;color:#ff8f94}}
+.scale{grid-column:1/-1;position:relative;margin-top:14px;padding-bottom:20px}
+.scale .track{height:10px;border-radius:999px;background:linear-gradient(90deg,#e5484d 0%,#e5484d 36%,#f59e0b 36%,#f59e0b 49.4%,#3b82f6 49.4%,#3b82f6 63.9%,#10b981 63.9%)}
+.scale .dot{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--panel);border:3px solid var(--ink);transform:translateX(-50%);transition:left .25s ease;box-shadow:0 2px 6px rgb(0 0 0/.2)}
+.scale .tick{position:absolute;top:14px;transform:translateX(-50%);font-size:11.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.check{border-radius:12px;padding:12px 13px;background:var(--soft);display:flex;flex-direction:column;gap:2px;min-width:0}
+.check .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.check b{font-family:var(--display);font-size:20px;letter-spacing:-.01em}
+.check .st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;flex-shrink:0}
+.check .st svg{width:14px;height:14px;stroke-width:3}
+.check.pass .st{background:#10b981}.check.fail .st{background:#e5484d}
+.check span{font-size:13px;color:var(--muted)}
+.check em{font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.check.fail{background:color-mix(in srgb,#e5484d 9%,var(--panel))}
+.preview{border-radius:var(--radius);border:1px solid var(--line);padding:28px;transition:background .2s,color .2s;overflow:hidden}
+.preview .pv-big{font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
+.preview .pv-txt{font-size:16px;margin:0 0 8px;max-width:60ch}
+.preview .pv-small{font-size:13px;margin:0 0 18px;opacity:1}
+.preview .pv-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.preview .pv-btn{font:600 15px var(--sans);border-radius:10px;padding:10px 16px;border:2px solid currentColor;background:none;color:inherit}
+.preview .pv-btn.fill{border-color:transparent}
+.preview .pv-link{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pv-head .lbl{margin:0}
+.fixes{display:flex;flex-direction:column;gap:8px}
+.fix{display:flex;align-items:center;gap:12px;font:inherit;text-align:left;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}
+.fix:hover{border-color:var(--ink);transform:translateY(-1px)}
+.fix i{flex-shrink:0;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font:700 15px var(--sans);font-style:normal;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
+.fix div{flex:1;min-width:0;font-size:14px;color:var(--muted)}
+.fix div b{display:block;color:var(--ink);font-size:15px}
+.fix .go{font-size:13px;font-weight:600;color:var(--accent-ink);white-space:nowrap}
+.fix-ok{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--muted);background:var(--soft);border-radius:12px;padding:12px 14px;margin:0}
+.fix-ok svg{width:20px;height:20px;color:#10b981;flex-shrink:0}
+.bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;align-items:center;gap:8px;z-index:20;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+.related{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:1100px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.stage{position:static}}
+@media (max-width:520px){
+  .score{grid-template-columns:minmax(0,1fr)}
+  .ratio{font-size:56px}
+  .preview{padding:20px}
+  .preview .pv-big{font-size:24px}
+  .bar .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" data-icon="logo"></span>Outils pratiques</a>
+  <nav><a href="/#outils">Les outils</a><a href="/#pourquoi" class="hide-sm">Pourquoi nous</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">Accueil</a> › <a href="/#outils">Couleurs</a> › Vérificateur de contraste</div>
+  <div class="tool-hero">
+    <span class="ic" style="background:var(--c-couleurs)" data-icon="contraste"></span>
+    <div>
+      <h1>Vérificateur de contraste de couleurs</h1>
+      <p>Entre la couleur du texte et celle du fond : tu vois tout de suite si c'est lisible et conforme aux règles d'accessibilité WCAG et RGAA. Si ça ne passe pas, l'outil te propose la couleur la plus proche qui convient.</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="panel controls">
+      <div class="field">
+        <label class="lbl" for="fgHex">1. Couleur du texte</label>
+        <div class="cfield" id="fgBox">
+          <label class="swatch" id="fgSw"><input type="color" id="fgPick" aria-label="Choisir la couleur du texte"></label>
+          <input class="hex" id="fgHex" spellcheck="false" autocomplete="off" aria-describedby="fgSub">
+          <button class="icon-btn eye" type="button" data-for="fg" aria-label="Prendre la couleur du texte à l'écran" title="Pipette" hidden data-icon="pipette"></button>
+          <button class="icon-btn" type="button" data-copy="fg" aria-label="Copier la couleur du texte" title="Copier" data-icon="copy"></button>
+        </div>
+        <div class="sub" id="fgSub"></div>
+      </div>
+
+      <div class="swap-row"><button class="btn ghost" id="swap" type="button" title="Raccourci : touche X"><span data-icon="swap" style="display:inline-flex"></span>Inverser</button></div>
+
+      <div class="field">
+        <label class="lbl" for="bgHex">2. Couleur du fond</label>
+        <div class="cfield" id="bgBox">
+          <label class="swatch" id="bgSw"><input type="color" id="bgPick" aria-label="Choisir la couleur du fond"></label>
+          <input class="hex" id="bgHex" spellcheck="false" autocomplete="off" aria-describedby="bgSub">
+          <button class="icon-btn eye" type="button" data-for="bg" aria-label="Prendre la couleur du fond à l'écran" title="Pipette" hidden data-icon="pipette"></button>
+          <button class="icon-btn" type="button" data-copy="bg" aria-label="Copier la couleur du fond" title="Copier" data-icon="copy"></button>
+        </div>
+        <div class="sub" id="bgSub"></div>
+      </div>
+
+      <p class="tip">Accepte <b>#1A1A1A</b>, <b>#FFF</b>, <b>rgb(26, 26, 26)</b>, <b>hsl()</b> ou un nom (<b>navy</b>). Dans un champ, <kbd>↑</kbd> <kbd>↓</kbd> éclaircit ou fonce la couleur (<kbd>Maj</kbd> pour aller plus vite).</p>
+
+      <div class="field">
+        <span class="lbl">3. Exemples à tester</span>
+        <div class="presets" id="presets"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="panel">
+        <div class="score">
+          <div class="ratio" id="ratio" aria-live="polite">21<small>:1</small></div>
+          <div class="verdict" id="verdict"><b></b><p></p></div>
+          <div class="scale" aria-hidden="true">
+            <div class="track"></div>
+            <span class="dot" id="dot"></span>
+            <span class="tick" style="left:0;transform:none">1</span>
+            <span class="tick" style="left:36.1%">3</span>
+            <span class="tick" style="left:49.4%">4,5</span>
+            <span class="tick" style="left:63.9%">7</span>
+            <span class="tick" style="left:100%;transform:translateX(-100%)">21</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="checks" id="checks"></div>
+
+      <div class="preview" id="preview">
+        <p class="pv-big">Grand titre bien lisible</p>
+        <p class="pv-txt">Voici un paragraphe en taille normale (16 px). C'est ce texte qui doit atteindre un ratio de 4,5:1 pour respecter le niveau AA.</p>
+        <p class="pv-small">Petit texte de 13 px, mentions légales ou légende de photo.</p>
+        <div class="pv-row">
+          <button class="pv-btn fill" type="button" tabindex="-1" id="pvFill">Bouton plein</button>
+          <button class="pv-btn" type="button" tabindex="-1">Bouton contour</button>
+          <span class="pv-link">Un lien</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="pv-head" style="margin-bottom:12px"><span class="lbl">Couleur corrigée</span></div>
+        <div class="fixes" id="fixes"></div>
+      </div>
+
+      <div class="bar">
+        <button class="btn ghost" id="share" type="button"><span data-icon="link" style="width:18px;height:18px;display:inline-flex"></span>Copier le lien</button>
+        <button class="btn" id="copyCss" type="button"><span data-icon="copy" style="width:18px;height:18px;display:inline-flex"></span>Copier le CSS</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>Les seuils de contraste à respecter</h2>
+    <p>Les règles d'accessibilité du web (WCAG), reprises en France par le RGAA, fixent un rapport de contraste minimum entre un texte et son arrière-plan. Le rapport va de 1:1 (aucune différence) à 21:1 (noir sur blanc).</p>
+    <div class="table-wrap"><table class="sizes">
+      <thead><tr><th>Élément</th><th>Niveau AA</th><th>Niveau AAA</th></tr></thead>
+      <tbody>
+        <tr><td>Texte normal (moins de 24 px, ou moins de 18,7 px en gras)</td><td>4,5:1</td><td>7:1</td></tr>
+        <tr><td>Grand texte (24 px et plus, ou 18,7 px et plus en gras)</td><td>3:1</td><td>4,5:1</td></tr>
+        <tr><td>Icônes, bordures de champs, boutons (éléments d'interface)</td><td>3:1</td><td>—</td></tr>
+        <tr><td>Logos et texte purement décoratif</td><td>Aucune exigence</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Comment est calculé le ratio de contraste ?</h2>
+    <p>Chaque couleur reçoit une <strong>luminance relative</strong>, entre 0 (noir) et 1 (blanc), qui tient compte de la sensibilité de l'œil : le vert paraît bien plus lumineux que le bleu à valeur égale. Le ratio vaut ensuite <strong>(L1 + 0,05) / (L2 + 0,05)</strong>, où L1 est la luminance de la couleur la plus claire.</p>
+    <p>Le résultat n'est jamais arrondi vers le haut : un ratio de 4,48:1 ne respecte pas le seuil de 4,5:1, même s'il en est très proche. C'est pour ça que l'outil arrondit à deux décimales sans jamais afficher un seuil que le duo n'atteint pas.</p>
+    <p>La <strong>couleur corrigée</strong> garde la même teinte et la même saturation que ta couleur, et modifie seulement sa luminosité, juste assez pour franchir le seuil. Ta charte graphique reste reconnaissable.</p>
+
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details open><summary>Quelle est la différence entre AA et AAA ?</summary><p><strong>AA</strong> est le niveau de référence : c'est celui exigé par le RGAA pour les sites publics et par la plupart des cahiers des charges. <strong>AAA</strong> est un niveau renforcé, plus confortable pour les personnes malvoyantes, mais rarement exigé pour tout un site.</p></details>
+      <details><summary>Le RGAA est-il obligatoire ?</summary><p>Le RGAA s'applique aux services publics en ligne et à certaines entreprises soumises à l'obligation d'accessibilité. Le contraste du texte y fait l'objet d'un critère à part entière (critère 3.2). Même sans obligation, un bon contraste rend ton site plus lisible pour tout le monde, surtout sur un téléphone en plein soleil.</p></details>
+      <details><summary>Qu'est-ce qu'un « grand texte » ?</summary><p>Un texte d'au moins 18 points, soit environ 24 px, ou d'au moins 14 points en gras, soit environ 18,7 px. Ces textes restent lisibles avec un contraste plus faible, d'où le seuil de 3:1 au lieu de 4,5:1.</p></details>
+      <details><summary>Le gris clair sur fond blanc est-il accessible ?</summary><p>Souvent non. Le gris #777777 sur blanc donne 4,48:1 : il échoue de justesse au niveau AA pour un texte normal. Il faut descendre à #767676 pour passer. Les gris plus clairs, très utilisés pour les textes secondaires, sont presque toujours insuffisants.</p></details>
+      <details><summary>Comment récupérer la couleur d'un site ou d'une image ?</summary><p>Sur Chrome et Edge, le bouton pipette à côté de chaque couleur te laisse cliquer n'importe où sur ton écran pour la capturer. Sinon, l'inspecteur de ton navigateur (clic droit › Inspecter) affiche le code couleur de chaque élément.</p></details>
+      <details><summary>Les couleurs semi-transparentes sont-elles prises en compte ?</summary><p>L'outil compare des couleurs opaques. Si ton texte est semi-transparent, utilise la couleur réellement affichée à l'écran (avec la pipette, par exemple) pour obtenir un résultat juste.</p></details>
+    </div>
+
+    <h2>D'autres outils</h2>
+  </div>
+  <div class="related" id="related"></div>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© 2026 Outils pratiques — gratuit, sans compte, sans pistage.</span>
+  <a href="/">Voir tous les outils</a>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S={fg:[34,34,34],bg:[255,255,255]};
+
+// --- Couleurs ---
+const hex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+const pctx=document.createElement("canvas").getContext("2d");
+function parse(str){
+  let s=String(str).trim();if(!s)return null;
+  if(/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(s))s="#"+s;
+  const ok=(window.CSS&&CSS.supports)?CSS.supports("color",s):true;if(!ok)return null;
+  pctx.fillStyle="#010203";pctx.fillStyle=s;const v=pctx.fillStyle;
+  if(v==="#010203"&&s.toLowerCase()!=="#010203")return null;
+  if(v[0]==="#")return [1,3,5].map(i=>parseInt(v.slice(i,i+2),16));
+  const m=v.match(/[\d.]+/g);return m?m.slice(0,3).map(n=>Math.round(+n)):null;
+}
+const lin=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};
+const lum=c=>0.2126*lin(c[0])+0.7152*lin(c[1])+0.0722*lin(c[2]);
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+// Arrondi à 2 décimales, mais jamais vers un seuil non atteint (4,497 → 4,49 et non 4,50)
+const trunc2=r=>{let v=Math.round(r*100)/100;for(const t of [3,4.5,7])if(r<t&&v>=t)v=Math.floor(r*100)/100;return v};
+const fr=n=>n.toLocaleString("fr-FR",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+function toHsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return [h,s,l]}
+function fromHsl([h,s,l]){if(!s){const v=Math.round(l*255);return [v,v,v]}
+  const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+  return [f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(Math.min(1,Math.max(0,v))*255))}
+const shade=(c,dl)=>{const h=toHsl(c);h[2]=Math.min(1,Math.max(0,h[2]+dl));return fromHsl(h)};
+
+// Couleur la plus proche (même teinte) qui atteint le seuil
+function nearest(c,other,target,flip){
+  if(contrast(c,other)>=target)return null;
+  const [h,s,l]=toHsl(c);let best=null;
+  // On éloigne la couleur de l'autre (plus claire si elle l'est déjà), sinon on inverse
+  const away=lum(c)>=lum(other)?1:0;
+  for(const end of flip?[1-away]:[away]){
+    if(best)break;
+    if(contrast(fromHsl([h,s,end]),other)<target)continue;
+    let a=l,b=end;
+    for(let i=0;i<30;i++){const m=(a+b)/2;contrast(fromHsl([h,s,m]),other)>=target?b=m:a=m}
+    let col=fromHsl([h,s,b]),k=0;
+    while(contrast(col,other)<target&&k++<20){b=end?Math.min(1,b+.002):Math.max(0,b-.002);col=fromHsl([h,s,b])}
+    const d=Math.abs(b-l);if(!best||d<best.d)best={col,d};
+  }
+  if(!best&&flip){const bw=contrast([0,0,0],other)>contrast([255,255,255],other)?[0,0,0]:[255,255,255];return contrast(bw,other)>=target?{col:bw}:null}
+  return best;
+}
+
+// --- Rendu ---
+const CHECKS=[["AA","Texte normal",4.5],["AA","Grand texte",3],["AAA","Texte normal",7],["AAA","Grand texte",4.5]];
+function render(from){
+  const {fg,bg}=S,r=contrast(fg,bg),t=trunc2(r);
+  for(const k of ["fg","bg"]){
+    const c=S[k];$(k+"Sw").style.background=hex(c);$(k+"Pick").value=hex(c).toLowerCase();
+    if(from!==k){$(k+"Hex").value=hex(c);$(k+"Box").classList.remove("bad")}
+    if(!$(k+"Box").classList.contains("bad"))$(k+"Sub").innerHTML=`<span>rgb(${c.join(", ")})</span><span>luminance ${fr(Math.round(lum(c)*1000)/1000)}</span>`;
+  }
+  $("ratio").innerHTML=fr(t)+"<small>:1</small>";
+  const pos=Math.log(r)/Math.log(21)*100;$("dot").style.left=pos+"%";
+  const V=r>=7?["great","check","Excellent","Lisible par tous, même en petite taille. Conforme AAA."]:
+          r>=4.5?["ok","check","Bon","Conforme au niveau AA pour tous les textes. Il manque un peu pour l'AAA."]:
+          r>=3?["mid","x","Limité","Réservé aux grands textes (24 px et plus) et aux éléments d'interface."]:
+               ["bad","x","Insuffisant","Trop peu de contraste : difficile à lire pour beaucoup de personnes."];
+  const v=$("verdict");v.className="verdict lv-"+V[0];v.querySelector("b").innerHTML=icon(V[1])+V[2];v.querySelector("p").textContent=V[3];
+  $("checks").innerHTML=CHECKS.map(([lv,lab,th])=>{const p=r>=th;return `<div class="check ${p?"pass":"fail"}"><div class="top"><b>${lv}</b><span class="st" aria-hidden="true">${icon(p?"check":"x")}</span></div><span>${lab}</span><em>${p?"Réussi":"Échoué"} · min. ${fr(th)}:1</em><span class="sr">${p?"réussi":"échoué"}</span></div>`}).join("");
+  const pv=$("preview");pv.style.background=hex(bg);pv.style.color=hex(fg);
+  $("pvFill").style.background=hex(fg);$("pvFill").style.color=hex(bg);
+  fixes(r);
+  try{history.replaceState(null,"",`#texte=${hex(fg).slice(1)}&fond=${hex(bg).slice(1)}`)}catch(_){}
+}
+function fixes(r){
+  const el=$("fixes"),target=r<4.5?4.5:r<7?7:0;
+  if(!target){el.innerHTML=`<p class="fix-ok">${icon("check")}<span>Rien à corriger : ce duo atteint le niveau le plus exigeant (AAA).</span></p>`;return}
+  const name=target===7?"AAA (7:1)":"AA (4,5:1)";
+  const pick=flip=>[["fg","texte",nearest(S.fg,S.bg,target,flip)],["bg","fond",nearest(S.bg,S.fg,target,flip)]].filter(o=>o[2]);
+  let opts=pick(false);if(!opts.length)opts=pick(true);
+  if(!opts.length){el.innerHTML=`<p class="fix-ok">Aucune variante de ces teintes n'atteint ${name}. Essaie un texte noir ou blanc.</p>`;return}
+  el.innerHTML=opts.map(([k,lab,o])=>{const c=o.col,f=k==="fg"?c:S.fg,b=k==="bg"?c:S.bg;
+    return `<button type="button" class="fix" data-k="${k}" data-c="${hex(c)}"><i style="background:${hex(b)};color:${hex(f)}">Aa</i><div><b>${lab==="texte"?"Texte":"Fond"} ${hex(c)}</b>Ratio ${fr(trunc2(contrast(f,b)))}:1 · atteint ${name}</div><span class="go">Appliquer</span></button>`}).join("");
+}
+$("fixes").addEventListener("click",e=>{const b=e.target.closest(".fix");if(!b)return;S[b.dataset.k]=parse(b.dataset.c);render();toast(`Couleur ${b.dataset.k==="fg"?"du texte":"du fond"} corrigée`)});
+
+// --- Saisie ---
+for(const k of ["fg","bg"]){
+  $(k+"Hex").addEventListener("input",e=>{const c=parse(e.target.value);
+    if(c){S[k]=c;$(k+"Box").classList.remove("bad");render(k)}
+    else{$(k+"Box").classList.add("bad");$(k+"Sub").innerHTML='<span class="err">Couleur non reconnue</span><span>ex. #1A1A1A</span>'}});
+  $(k+"Hex").addEventListener("blur",()=>{if(!$(k+"Box").classList.contains("bad"))return;$(k+"Box").classList.remove("bad");$(k+"Hex").value=hex(S[k]);$(k+"Sub").innerHTML=`<span>rgb(${S[k].join(", ")})</span><span>luminance ${fr(Math.round(lum(S[k])*1000)/1000)}</span>`});
+  $(k+"Hex").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.target.blur();return}
+    if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();S[k]=shade(S[k],(e.key==="ArrowUp"?1:-1)*(e.shiftKey?.05:.01));render()}});
+  $(k+"Pick").addEventListener("input",e=>{S[k]=parse(e.target.value);render()});
+}
+$("swap").onclick=()=>{[S.fg,S.bg]=[S.bg,S.fg];render();toast("Couleurs inversées","swap")};
+document.addEventListener("keydown",e=>{if((e.key==="x"||e.key==="X")&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))$("swap").click()});
+
+// Coller une couleur n'importe où sur la page : elle remplace la couleur du texte
+document.addEventListener("paste",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const c=parse((e.clipboardData?.getData("text")||"").trim());if(c){S.fg=c;render();toast("Couleur collée dans « texte »","paste")}});
+
+// Pipette (Chrome, Edge)
+if("EyeDropper" in window){document.querySelectorAll(".eye").forEach(b=>{b.hidden=false;b.onclick=async()=>{
+  try{const r=await new EyeDropper().open();S[b.dataset.for]=parse(r.sRGBHex);render();toast("Couleur capturée","pipette")}catch(_){}}})}
+
+// Exemples
+const PRESETS=[["Gris clair","#999999","#FFFFFF"],["Blanc / orange","#FFFFFF","#FF5A36"],["Bleu marine","#1E3A8A","#FFFFFF"],["Jaune / blanc","#FACC15","#FFFFFF"],["Noir / jaune","#111111","#FACC15"],["Mode sombre","#E4E4E7","#18181B"]];
+$("presets").innerHTML=PRESETS.map(([n,f,b])=>`<button type="button" class="preset" data-f="${f}" data-b="${b}"><i style="color:${f};background:${b}">Aa</i><span>${n}</span></button>`).join("");
+$("presets").addEventListener("click",e=>{const b=e.target.closest(".preset");if(!b)return;S.fg=parse(b.dataset.f);S.bg=parse(b.dataset.b);render()});
+
+// --- Copier ---
+let toastT;
+function toast(msg,ic="check"){const t=$("toast");t.innerHTML=icon(ic)+"<span></span>";t.lastChild.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(_){const a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+function flash(btn){btn.classList.add("ok");btn.innerHTML=icon("check");setTimeout(()=>{btn.classList.remove("ok");btn.innerHTML=icon("copy")},1500)}
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const h=hex(S[b.dataset.copy]);if(await copy(h)){flash(b);toast(h+" copié")}});
+$("share").onclick=async()=>{if(await copy(location.href))toast("Lien copié : il garde tes deux couleurs","link")};
+$("copyCss").onclick=async()=>{if(await copy(`color: ${hex(S.fg)};\nbackground-color: ${hex(S.bg)};`))toast("CSS copié")};
+
+// --- Démarrage (couleurs dans l'adresse) ---
+(function(){const p=new URLSearchParams(location.hash.slice(1));const f=parse(p.get("texte")||""),b=parse(p.get("fond")||"");if(f)S.fg=f;if(b)S.bg=b})();
+render();
+
+fetch("/tools.json").then(r=>r.json()).then(l=>{
+  const others=l.filter(t=>t.slug!=="verificateur-contraste-couleurs").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const el=$("related");
+  if(!others.length)return;
+  el.innerHTML=others.map(t=>`<a class="tool-card" href="/outils/${t.slug}/"><span class="ic" style="background:var(--c-${t.categorie})">${icon(t.icone||t.categorie)}</span><h3></h3><p></p><span class="go">Utiliser l'outil ${icon("arrow")}</span></a>`).join("");
+  [...el.children].forEach((a,i)=>{a.querySelector("h3").textContent=others[i].titre;a.querySelector("p").textContent=others[i].description});
+});
+</script>
+</body>
+</html>
