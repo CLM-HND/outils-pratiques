@@ -22,5 +22,13 @@
     "categorie": "couleurs",
     "icone": "contraste",
     "date": "2026-11-26"
+  },
+  {
+    "slug": "calcul-pourcentage",
+    "titre": "Calculer un pourcentage",
+    "description": "X % d'un nombre, part en %, taux d'évolution, prix après remise ou hausse, valeur de départ : avec la formule détaillée.",
+    "categorie": "calculs",
+    "icone": "pourcentage",
+    "date": "2026-12-03"
   }
 ]

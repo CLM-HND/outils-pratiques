@@ -25,6 +25,11 @@ window.ICONS = {
   pipette: '<path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L16 10l-2-2z"/><path d="m12.5 6.5 5 5"/><path d="m14.5 8.5-8 8L5 20l3.5-1.5 8-8"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  pourcentage: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5 5 19"/>',
+  hausse: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  retour: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  plusmoins: '<path d="M12 4v10M7 9h10"/><path d="M7 19h10"/>',
+  fraction: '<circle cx="12" cy="5.5" r="1.5"/><path d="M5 12h14"/><circle cx="12" cy="18.5" r="1.5"/>',
   logo:'<path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l4 4 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>'
 };
 window.icon = (name, extra='') =>

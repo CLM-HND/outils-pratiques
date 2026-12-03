@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calcul de pourcentage en ligne : remise, hausse, évolution (gratuit) — Outils pratiques</title>
+<meta name="description" content="Calcule un pourcentage en un clic : X % d'un nombre, proportion en %, taux d'évolution, prix après remise ou hausse, valeur de départ. Formule détaillée à chaque fois. Gratuit, sans inscription.">
+<link rel="canonical" href="https://outils-pratiques.vercel.app/outils/calcul-pourcentage/">
+<meta property="og:title" content="Calculer un pourcentage — remise, hausse, évolution">
+<meta property="og:description" content="Cinq calculs de pourcentage avec la formule expliquée, directement dans ton navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161b'/%3E%3Cpath d='M19.3 7.3a5.3 5.3 0 0 0-7 7L5.3 21.3l5.4 5.4 7-7a5.3 5.3 0 0 0 7-7l-3.2 3.2-3.5-.8-.8-3.5z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+.modes{display:flex;flex-direction:column;gap:6px}
+.mode{display:flex;align-items:center;gap:12px;font:inherit;text-align:left;width:100%;padding:9px 12px 9px 9px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.mode:hover{border-color:var(--ink)}
+.mode i{flex-shrink:0;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-style:normal}
+.mode i svg{width:19px;height:19px}
+.mode span{display:flex;flex-direction:column;min-width:0;font-size:14.5px;font-weight:600;line-height:1.3}
+.mode small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.mode kbd{margin-left:auto}
+.mode[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mode[aria-pressed="true"] i{background:var(--c-calculs);color:#fff}
+.mode[aria-pressed="true"] small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.mode[aria-pressed="true"] kbd{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+kbd{font:600 12px var(--sans);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink)}
+.sentence{background:var(--soft);border-radius:14px;padding:16px;font-size:17px;font-weight:500;line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:10px}
+.glue{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.formules{min-width:520px}
+.num{display:inline-flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:46px;transition:border-color .15s,box-shadow .15s}
+.num:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-calculs) 25%,transparent)}
+.num.bad{border-color:#e5484d}
+.num input{border:0;background:none;font:700 20px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);width:5ch;min-width:2.5ch;max-width:12ch;padding:0;text-align:right}
+.num input:focus{outline:none}
+.num em{font-style:normal;font-weight:700;font-size:18px;color:var(--muted);margin-left:3px}
+.dir{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;height:46px}
+.dir button{font:inherit;font-size:14.5px;font-weight:600;border:0;border-radius:7px;padding:0 11px;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:4px}
+.dir button[aria-pressed="true"][data-d="1"]{background:#e7f8ef;color:#047857}
+.dir button[aria-pressed="true"][data-d="-1"]{background:#ffe6e6;color:#c4262e}
+.err-msg{margin:10px 2px 0;font-size:13.5px;color:#e5484d;font-weight:600;min-height:0}
+.tip{font-size:13px;color:var(--muted);margin:0;line-height:1.7}
+.stage{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px}
+.res-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.res-top .lbl{margin:0}
+.tag{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tag.up{background:#e7f8ef;color:#047857}.tag.down{background:#ffe6e6;color:#c4262e}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(46px,6.5vw,72px);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big small{font-size:.5em;color:var(--muted);font-weight:600;margin-left:4px}
+.big .approx{color:var(--muted);font-weight:600;font-size:.6em;margin-right:4px}
+.big.up{color:#047857}.big.down{color:#c4262e}
+.big.empty{color:var(--line)}
+.phrase{margin:8px 0 0;font-size:16.5px;color:var(--muted);max-width:56ch}
+.phrase b{color:var(--ink)}
+.formula{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.formula .lbl{margin-bottom:8px}
+.formula code{display:block;font:600 15.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bars{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.brow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px;font-size:13.5px}
+.brow > span:first-child{color:var(--muted);font-weight:600}
+.brow b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px;background:var(--muted);opacity:.45;transition:width .3s ease}
+.track i.hl{background:var(--c-calculs);opacity:1}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fact{background:var(--soft);border-radius:12px;padding:12px 14px;min-width:0}
+.fact span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.fact b{display:block;font-family:var(--display);font-size:20px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.bar .btn svg{width:18px;height:18px}
+.examples{display:flex;flex-wrap:wrap;gap:6px}
+.examples .chip{font-size:13.5px}
+.examples .chip b{font-weight:600;color:var(--c-calculs)}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist button{display:flex;justify-content:space-between;gap:12px;width:100%;font:inherit;font-size:14px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.hist button:hover{border-color:var(--ink);color:var(--ink)}
+.hist button b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist-empty{font-size:14px;color:var(--muted);margin:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.panel-head .lbl{margin:0}
+.link-btn{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;padding:4px 6px;border-radius:6px}
+.link-btn:hover{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;align-items:center;gap:8px;z-index:20;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+.related{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+@media (prefers-color-scheme:dark){
+  .dir button[aria-pressed="true"][data-d="1"],.tag.up{background:#0f2e22;color:#6ee7b7}
+  .dir button[aria-pressed="true"][data-d="-1"],.tag.down{background:#3a1416;color:#ff8f94}
+  .big.up{color:#6ee7b7}.big.down{color:#ff8f94}
+}
+@media (max-width:900px){
+  .stage{position:static}
+  .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mode kbd{display:none}
+}
+@media (max-width:520px){
+  .modes{grid-template-columns:minmax(0,1fr)}
+  .mode{padding:7px 10px 7px 7px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .fact{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .fact b{margin:0;font-size:18px;text-align:right}
+  .sentence{font-size:16px;padding:14px}
+  .bar .btn{flex:1;white-space:nowrap;padding-inline:12px;font-size:14.5px}
+  .formula code{white-space:normal;font-size:14.5px}
+  .brow{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}
+  .shortcut-tip{display:none}
+}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" data-icon="logo"></span>Outils pratiques</a>
+  <nav><a href="/#outils">Les outils</a><a href="/#pourquoi" class="hide-sm">Pourquoi nous</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">Accueil</a> › <a href="/#outils">Calculs</a> › Calcul de pourcentage</div>
+  <div class="tool-hero">
+    <span class="ic" style="background:var(--c-calculs)" data-icon="pourcentage"></span>
+    <div>
+      <h1>Calculer un pourcentage</h1>
+      <p>Une remise, une hausse de prix, une part, une évolution d'une année sur l'autre : choisis ton calcul, entre tes nombres, le résultat s'affiche avec la formule détaillée.</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="panel controls">
+      <div class="field">
+        <span class="lbl" id="modesLbl">1. Ce que tu cherches</span>
+        <div class="modes" id="modes" role="group" aria-labelledby="modesLbl"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">2. Tes nombres</span>
+        <div class="sentence" id="sentence"></div>
+        <p class="err-msg" id="err" role="alert" hidden></p>
+      </div>
+
+      <p class="tip">Les virgules, les espaces et les signes € ou % sont acceptés. <span class="shortcut-tip"><kbd>Entrée</kbd> passe au champ suivant, <kbd>1</kbd> à <kbd>5</kbd> changent de calcul.</span></p>
+    </div>
+
+    <div class="stage">
+      <div class="panel">
+        <div class="res-top"><span class="lbl" id="resLbl">Résultat</span><span class="tag" id="tag" hidden></span></div>
+        <div class="big" id="big" aria-live="polite"></div>
+        <p class="phrase" id="phrase"></p>
+        <div class="formula" id="formulaBox"><span class="lbl">Le calcul</span><code id="formula"></code></div>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+      </div>
+
+      <div class="facts" id="facts"></div>
+
+      <div class="bar">
+        <button class="btn ghost" id="share" type="button"><span data-icon="link" style="display:inline-flex"></span>Copier le lien</button>
+        <button class="btn" id="copy" type="button"><span data-icon="copy" style="display:inline-flex"></span>Copier le résultat</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="lbl">Exemples à tester</span></div>
+        <div class="examples" id="examples"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="lbl">Tes derniers calculs</span><button class="link-btn" id="clearHist" type="button" hidden>Effacer</button></div>
+        <ul class="hist" id="hist"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>Les formules de pourcentage à connaître</h2>
+    <p>Tous les calculs de pourcentage reviennent à multiplier ou diviser par 100. Voici les cinq situations les plus courantes, avec un exemple chiffré.</p>
+    <div class="table-wrap"><table class="sizes formules">
+      <thead><tr><th>Tu cherches</th><th>Formule</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td>X % d'un nombre</td><td>nombre × X ÷ 100</td><td>20 % de 150 = 30</td></tr>
+        <tr><td>Quelle part en %</td><td>part ÷ total × 100</td><td>30 sur 120 = 25 %</td></tr>
+        <tr><td>Taux d'évolution</td><td>(arrivée − départ) ÷ départ × 100</td><td>de 80 à 100 = +25 %</td></tr>
+        <tr><td>Prix après hausse ou remise</td><td>valeur × (1 ± X ÷ 100)</td><td>50 € − 30 % = 35 €</td></tr>
+        <tr><td>Valeur avant hausse ou remise</td><td>valeur finale ÷ (1 ± X ÷ 100)</td><td>120 après +20 % → 100</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Le piège de la hausse puis de la baisse</h2>
+    <p>Une hausse de 20 % suivie d'une baisse de 20 % ne ramène <strong>pas</strong> au point de départ. Sur 100 €, la hausse donne 120 €, puis la baisse de 20 % porte sur 120 € : on retire 24 € et on tombe à 96 €. Au total, c'est une baisse de 4 %.</p>
+    <p>Pour annuler une hausse de 20 %, il faut une baisse d'environ <strong>16,67 %</strong>. C'est ce que l'outil affiche sous « Pour revenir au départ ». Le principe vaut aussi pour les soldes : après une remise de 50 %, il faut une hausse de 100 % pour retrouver le prix initial.</p>
+    <p>Le plus simple est de raisonner avec le <strong>coefficient multiplicateur</strong> : augmenter de 20 %, c'est multiplier par 1,2 ; baisser de 30 %, c'est multiplier par 0,7. Plusieurs évolutions successives se combinent en multipliant leurs coefficients : 1,2 × 0,8 = 0,96, soit −4 %.</p>
+
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details open><summary>Comment calculer un pourcentage d'un nombre ?</summary><p>Multiplie le nombre par le pourcentage, puis divise par 100. Pour 15 % de 80 : 80 × 15 ÷ 100 = 12. De tête, une astuce : 10 % d'un nombre, c'est ce nombre divisé par 10 ; 5 %, la moitié de 10 % ; 1 %, le nombre divisé par 100.</p></details>
+      <details><summary>Comment calculer le prix après une remise ?</summary><p>Multiplie le prix par (1 − remise ÷ 100). Pour un article à 60 € soldé à −25 % : 60 × 0,75 = 45 €. Tu économises 15 €. Choisis « Augmenter ou baisser de X % », puis « Baisse ».</p></details>
+      <details><summary>Comment retrouver le prix avant une remise ou un prix hors taxe ?</summary><p>Divise le prix final par le coefficient : prix final ÷ (1 − remise ÷ 100) pour une remise, prix final ÷ (1 + taux ÷ 100) pour une hausse. Exemple : un prix de 120 € qui inclut une taxe de 20 % correspond à 120 ÷ 1,2 = 100 € hors taxe. Attention, retirer 20 % de 120 € donnerait 96 €, ce qui est faux.</p></details>
+      <details><summary>Comment calculer un pourcentage d'évolution ?</summary><p>Soustrais la valeur de départ à la valeur d'arrivée, divise par la valeur de départ, puis multiplie par 100. Un loyer qui passe de 800 € à 840 € : (840 − 800) ÷ 800 × 100 = +5 %. Un résultat négatif indique une baisse.</p></details>
+      <details><summary>Quelle différence entre un pourcentage et un point de pourcentage ?</summary><p>Quand un taux passe de 10 % à 12 %, il gagne <strong>2 points</strong> de pourcentage, mais il augmente de <strong>20 %</strong> (car 2 est 20 % de 10). Les points mesurent un écart entre deux taux ; le pourcentage mesure une évolution relative.</p></details>
+      <details><summary>Comment transformer une note sur 20 en pourcentage ?</summary><p>Divise la note par 20 et multiplie par 100, ce qui revient à multiplier par 5 : 14/20 = 70 %. Avec l'outil, choisis « Quelle part en % » et entre 14 sur 20.</p></details>
+    </div>
+
+    <h2>D'autres outils</h2>
+  </div>
+  <div class="related" id="related"></div>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© 2026 Outils pratiques — gratuit, sans compte, sans pistage.</span>
+  <a href="/">Voir tous les outils</a>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+
+// --- Nombres ---
+function num(str){
+  let s=String(str??"").replace(/[\s  €$%]/g,"").replace(/−/g,"-");
+  if(!s)return null;
+  if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"");
+  s=s.replace(",",".");
+  if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s))return NaN;
+  return parseFloat(s);
+}
+const r2=n=>Math.round(n*100)/100;
+function fmt(n,{sign=false,max=2}={}){
+  if(!isFinite(n))return "—";
+  let opts={maximumFractionDigits:max};
+  if(n!==0&&Math.abs(n)<0.01)opts={maximumSignificantDigits:3};
+  let s=n.toLocaleString("fr-FR",opts);
+  if(s==="-0")s="0";
+  if(sign&&n>0)s="+"+s;
+  return s.replace("-","−");
+}
+const approx=n=>isFinite(n)&&Math.abs(n)>=0.01&&Math.abs(n-r2(n))>1e-9;
+const plain=n=>String(r2(n)).replace(".",",");
+
+// --- Les cinq calculs ---
+const MODES=[
+  {id:"part",icon:"pourcentage",titre:"X % d'un nombre",ex:"Combien font 20 % de 150 ?",def:{a:"20",b:"150"},
+   tokens:["Combien font",{k:"a",suf:"%",l:"Pourcentage"},"de",{k:"b",l:"Nombre",suf2:"?"}]},
+  {id:"proportion",icon:"fraction",titre:"Quelle part en %",ex:"30 sur 120, ça fait combien de % ?",def:{a:"30",b:"120"},
+   tokens:[{k:"a",l:"Part"},"représente quel pourcentage de",{k:"b",l:"Total",suf2:"?"}]},
+  {id:"evolution",icon:"hausse",titre:"Taux d'évolution",ex:"De 80 à 100, quelle hausse ?",def:{a:"80",b:"100"},
+   tokens:["Passer de",{k:"a",l:"Valeur de départ"},"à",{k:"b",l:"Valeur d'arrivée"}]},
+  {id:"appliquer",icon:"plusmoins",titre:"Augmenter ou baisser de X %",ex:"Prix après remise ou hausse",def:{a:"50",b:"30",d:-1},
+   tokens:["Appliquer à",{k:"a",l:"Valeur de départ"},"une","dir","de",{k:"b",suf:"%",l:"Pourcentage"}]},
+  {id:"initiale",icon:"retour",titre:"Retrouver la valeur de départ",ex:"Prix avant remise, montant hors taxe",def:{a:"120",b:"20",d:1},
+   tokens:["Valeur finale",{k:"a",l:"Valeur finale"},"après une","dir","de",{k:"b",suf:"%",l:"Pourcentage"}]}
+];
+const S={mode:"part",v:{}};
+MODES.forEach(m=>S.v[m.id]={...m.def});
+const M=()=>MODES.find(m=>m.id===S.mode);
+
+$("modes").innerHTML=MODES.map((m,i)=>`<button type="button" class="mode" data-m="${m.id}" aria-pressed="false"><i>${icon(m.icon)}</i><span>${m.titre}<small>${m.ex}</small></span><kbd aria-hidden="true">${i+1}</kbd></button>`).join("");
+$("modes").addEventListener("click",e=>{const b=e.target.closest(".mode");if(b)setMode(b.dataset.m)});
+
+function setMode(id,focus){
+  S.mode=id;
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===id));
+  buildSentence();compute();
+  if(focus)document.querySelector("#sentence input")?.focus();
+}
+
+function buildSentence(){
+  const m=M(),v=S.v[m.id],el=$("sentence");
+  el.innerHTML="";
+  for(const t of m.tokens){
+    if(typeof t==="string"&&t!=="dir"){const s=document.createElement("span");s.textContent=t;el.appendChild(s);continue}
+    if(t==="dir"){
+      const d=document.createElement("span");d.className="dir";d.setAttribute("role","group");d.setAttribute("aria-label","Sens");
+      d.innerHTML=`<button type="button" data-d="1" aria-pressed="${v.d===1}">hausse</button><button type="button" data-d="-1" aria-pressed="${v.d===-1}">baisse</button>`;
+      d.addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;v.d=+b.dataset.d;
+        d.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));compute()});
+      el.appendChild(d);continue;
+    }
+    const w=document.createElement("label");w.className="num";
+    w.innerHTML=`<input inputmode="decimal" autocomplete="off" spellcheck="false" data-k="${t.k}">${t.suf?`<em>${t.suf}</em>`:""}`;
+    const inp=w.querySelector("input");inp.value=v[t.k];inp.setAttribute("aria-label",t.l);size(inp);
+    inp.addEventListener("input",()=>{v[t.k]=inp.value;size(inp);compute()});
+    inp.addEventListener("keydown",e=>{
+      if(e.key!=="Enter")return;e.preventDefault();
+      const all=[...el.querySelectorAll("input")],i=all.indexOf(inp);
+      if(i<all.length-1){all[i+1].focus();all[i+1].select()}else{inp.blur();remember(true)}
+    });
+    inp.addEventListener("focus",()=>inp.select());
+    if(t.suf2){const g=document.createElement("span");g.className="glue";g.append(w," "+t.suf2);el.appendChild(g)}else el.appendChild(w);
+  }
+}
+function size(inp){inp.style.width=Math.max(2.5,Math.min(12,(inp.value.length||1)+.6))+"ch"}
+
+// --- Calcul ---
+function solve(id,v){
+  const a=num(v.a),b=num(v.b),d=v.d;
+  const bad=[];if(Number.isNaN(a))bad.push("a");if(Number.isNaN(b))bad.push("b");
+  if(bad.length)return {bad,err:"Ce n'est pas un nombre. Exemple : 12,5 ou 1 200."};
+  if(a===null||b===null)return {empty:true};
+  const A=fmt(a),B=fmt(b);
+  if(id==="part"){
+    const r=a*b/100;
+    return {r,label:"Résultat",
+      phrase:`<b>${A} %</b> de <b>${B}</b> font <b>${fmt(r)}</b>.`,
+      formula:`${B} × ${A} ÷ 100 = ${fmt(r)}`,
+      bars:[["Total",b,false],["Part",r,true]],
+      facts:[["Il reste ("+fmt(100-a)+" %)",fmt(b-r)],["Total + part",fmt(b+r)],["En fraction",fmt(a/100,{max:4})+" × "+B]],
+      hist:`${A} % de ${B}`};
+  }
+  if(id==="proportion"){
+    if(b===0)return {bad:["b"],err:"Le total ne peut pas être égal à 0."};
+    const r=a/b*100;
+    return {r,unit:"%",label:"Pourcentage",
+      phrase:`<b>${A}</b> représente <b>${fmt(r)} %</b> de <b>${B}</b>.`,
+      formula:`${A} ÷ ${B} × 100 = ${fmt(r)} %`,
+      bars:[["Total",b,false],["Part",a,true]],
+      facts:[["Le reste",fmt(100-r)+" %"],["Sur 20",fmt(r/5)+" / 20"],["Écart au total",fmt(b-a)]],
+      hist:`${A} sur ${B}`};
+  }
+  if(id==="evolution"){
+    if(a===0)return {bad:["a"],err:"La valeur de départ ne peut pas être égale à 0 : une évolution en % se calcule par rapport à elle."};
+    const r=(b-a)/Math.abs(a)*100,coef=b/a;
+    const back=b!==0?(a-b)/Math.abs(b)*100:NaN;
+    return {r,unit:"%",sign:true,label:"Taux d'évolution",dir:r>0?"up":r<0?"down":"",
+      tag:r>0?"Hausse":r<0?"Baisse":"Stable",
+      phrase:r===0?`De <b>${A}</b> à <b>${B}</b>, la valeur ne change pas.`:`De <b>${A}</b> à <b>${B}</b>, c'est une <b>${r>0?"hausse":"baisse"} de ${fmt(Math.abs(r))} %</b>.`,
+      formula:`(${B} − ${A}) ÷ ${A} × 100 = ${fmt(r,{sign:true})} %`,
+      bars:[["Départ",a,false],["Arrivée",b,true]],
+      facts:[["Écart",fmt(b-a,{sign:true})],["Coefficient",`× ${fmt(coef,{max:4})}`],["Pour revenir au départ",isFinite(back)?fmt(back,{sign:true})+" %":"impossible"]],
+      hist:`De ${A} à ${B}`};
+  }
+  if(id==="appliquer"){
+    const coef=1+d*b/100,r=a*coef,delta=a*b/100;
+    const back=coef!==0?(1/coef-1)*100:NaN;
+    const w=d>0?"hausse":"baisse";
+    return {r,label:d>0?"Après la hausse":"Après la baisse",tagdir:d>0?"up":"down",tag:(d>0?"+":"−")+fmt(b)+" %",
+      phrase:`<b>${A}</b> avec une ${w} de <b>${fmt(b)} %</b> donne <b>${fmt(r)}</b>.`,
+      formula:`${A} × (1 ${d>0?"+":"−"} ${fmt(b)} ÷ 100) = ${A} × ${fmt(coef,{max:4})} = ${fmt(r)}`,
+      bars:[["Départ",a,false],["Arrivée",r,true]],
+      facts:[[d>0?"Montant de la hausse":"Montant de la remise",fmt(delta)],["Coefficient",`× ${fmt(coef,{max:4})}`],["Pour revenir au départ",isFinite(back)?fmt(back,{sign:true})+" %":"impossible"]],
+      hist:`${A} ${d>0?"+":"−"} ${fmt(b)} %`};
+  }
+  if(id==="initiale"){
+    const coef=1+d*b/100;
+    if(coef===0)return {bad:["b"],err:"Après une baisse de 100 %, il ne reste rien : impossible de retrouver la valeur de départ."};
+    const r=a/coef,w=d>0?"hausse":"baisse";
+    return {r,label:"Valeur de départ",tag:(d>0?"+":"−")+fmt(b)+" %",
+      phrase:`Avant une ${w} de <b>${fmt(b)} %</b>, la valeur était de <b>${fmt(r)}</b>.`,
+      formula:`${A} ÷ (1 ${d>0?"+":"−"} ${fmt(b)} ÷ 100) = ${A} ÷ ${fmt(coef,{max:4})} = ${fmt(r)}`,
+      bars:[["Départ",r,true],["Arrivée",a,false]],
+      facts:[[d>0?"Montant de la hausse":"Montant de la remise",fmt(Math.abs(a-r))],["Coefficient",`÷ ${fmt(coef,{max:4})}`],["Piège à éviter",`${A} ${d>0?"−":"+"} ${fmt(b)} % = ${fmt(a*(1-d*b/100))}`]],
+      hist:`Avant ${d>0?"+":"−"}${fmt(b)} % → ${A}`};
+  }
+}
+
+let last=null,booted=false;
+function compute(){
+  const res=solve(S.mode,S.v[S.mode]);last=res&&isFinite(res.r)?res:null;
+  document.querySelectorAll("#sentence .num").forEach(w=>w.classList.toggle("bad",!!res.bad?.includes(w.querySelector("input").dataset.k)));
+  $("err").hidden=!res.err;$("err").textContent=res.err||"";
+  const big=$("big");big.className="big";
+  if(!last){
+    big.classList.add("empty");big.textContent="—";
+    $("phrase").textContent=res.err?"Corrige la valeur en rouge pour voir le résultat.":"Remplis les deux champs pour voir le résultat.";
+    $("formulaBox").hidden=true;$("bars").innerHTML="";$("facts").hidden=true;$("tag").hidden=true;$("copy").disabled=true;$("resLbl").textContent="Résultat";
+    saveHash();return;
+  }
+  $("resLbl").textContent=res.label;
+  if(res.dir)big.classList.add(res.dir);
+  big.innerHTML=(approx(res.r)?'<span class="approx">≈</span>':"")+fmt(res.r,{sign:res.sign})+(res.unit?`<small>${res.unit}</small>`:"");
+  $("phrase").innerHTML=res.phrase;
+  $("formulaBox").hidden=false;$("formula").textContent=res.formula;
+  const t=$("tag");t.hidden=!res.tag;t.textContent=res.tag||"";t.className="tag"+((res.tagdir||res.dir)?" "+(res.tagdir||res.dir):"");
+  // Barres : seulement pour des valeurs positives
+  const vals=res.bars.map(x=>x[1]);
+  if(vals.every(x=>x>=0&&isFinite(x))&&Math.max(...vals)>0){
+    const mx=Math.max(...vals);
+    $("bars").innerHTML=res.bars.map(([l,val,hl])=>`<div class="brow"><span>${l}</span><div class="track"><i class="${hl?"hl":""}" style="width:${Math.max(val/mx*100,val>0?1.5:0)}%"></i></div><b>${fmt(val)}</b></div>`).join("");
+  }else $("bars").innerHTML="";
+  $("facts").hidden=false;
+  $("facts").innerHTML=res.facts.map(([l,v])=>`<div class="fact"><span>${l}</span><b>${v}</b></div>`).join("");
+  $("copy").disabled=false;
+  saveHash();if(booted)remember();
+}
+
+// --- Adresse partageable ---
+function saveHash(){
+  const v=S.v[S.mode],p=new URLSearchParams({calcul:S.mode,a:v.a,b:v.b});if(v.d)p.set("sens",v.d>0?"hausse":"baisse");
+  try{history.replaceState(null,"","#"+p.toString())}catch(_){}
+}
+function loadHash(){
+  const p=new URLSearchParams(location.hash.slice(1)),m=MODES.find(x=>x.id===p.get("calcul"));if(!m)return;
+  S.mode=m.id;const v=S.v[m.id];
+  if(p.has("a"))v.a=p.get("a");if(p.has("b"))v.b=p.get("b");
+  if("d" in v&&p.get("sens"))v.d=p.get("sens")==="baisse"?-1:1;
+}
+
+// --- Historique ---
+let H=[],hT;
+try{H=JSON.parse(localStorage.getItem("op-pourcentage-hist")||"[]").slice(0,6)}catch(_){H=[]}
+function remember(now){
+  clearTimeout(hT);
+  const go=()=>{if(!last)return;const v=S.v[S.mode];
+    const item={mode:S.mode,a:v.a,b:v.b,d:v.d,txt:last.hist,res:(approx(last.r)?"≈ ":"")+fmt(last.r,{sign:last.sign})+(last.unit?" "+last.unit:"")};
+    const key=JSON.stringify([item.mode,item.a,item.b,item.d]);
+    H=H.filter(h=>JSON.stringify([h.mode,h.a,h.b,h.d])!==key);H.unshift(item);H=H.slice(0,6);
+    try{localStorage.setItem("op-pourcentage-hist",JSON.stringify(H))}catch(_){}
+    drawHist()};
+  now?go():hT=setTimeout(go,1400);
+}
+function drawHist(){
+  $("clearHist").hidden=!H.length;
+  if(!H.length){$("hist").innerHTML='<li><p class="hist-empty">Tes calculs apparaîtront ici pour les retrouver en un clic.</p></li>';return}
+  $("hist").innerHTML=H.map((h,i)=>`<li><button type="button" data-i="${i}"><span></span><b></b></button></li>`).join("");
+  [...$("hist").querySelectorAll("button")].forEach((b,i)=>{b.firstChild.textContent=H[i].txt;b.lastChild.textContent="= "+H[i].res});
+}
+$("hist").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const h=H[+b.dataset.i];
+  Object.assign(S.v[h.mode],{a:h.a,b:h.b},h.d?{d:h.d}:{});setMode(h.mode)});
+$("clearHist").onclick=()=>{H=[];try{localStorage.removeItem("op-pourcentage-hist")}catch(_){}drawHist()};
+
+// --- Exemples ---
+const EX=[["Soldes","−30 % sur 79 €","appliquer",{a:"79",b:"30",d:-1}],["Pourboire","15 % de 64 €","part",{a:"15",b:"64"}],
+  ["Note","14 sur 20","proportion",{a:"14",b:"20"}],["Loyer","de 800 à 840 €","evolution",{a:"800",b:"840"}],
+  ["Hors taxe","120 € avec 20 % de taxe","initiale",{a:"120",b:"20",d:1}],["Prix barré","35 € après −30 %","initiale",{a:"35",b:"30",d:-1}],
+  ["Augmentation","2 100 € + 3 %","appliquer",{a:"2100",b:"3",d:1}],["Bourse","de 125 à 98","evolution",{a:"125",b:"98"}]];
+$("examples").innerHTML=EX.map(([t,d],i)=>`<button type="button" class="chip" data-i="${i}"><b>${t}</b>${d}</button>`).join("");
+$("examples").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const [,,m,v]=EX[+b.dataset.i];
+  Object.assign(S.v[m],v);setMode(m);remember(true);
+  if(matchMedia("(max-width:900px)").matches)$("sentence").scrollIntoView({behavior:"smooth",block:"center"})});
+
+// --- Copier, raccourcis ---
+let toastT;
+function toast(msg,ic="check"){const t=$("toast");t.innerHTML=icon(ic)+"<span></span>";t.lastChild.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(_){const a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+$("copy").onclick=async()=>{if(!last)return;const t=(last.sign&&last.r>0?"+":"")+plain(last.r)+(last.unit?" %":"");
+  if(await copy(t)){remember(true);toast(t+" copié");const b=$("copy");b.innerHTML=icon("check")+"Copié !";setTimeout(()=>b.innerHTML=icon("copy")+"Copier le résultat",1500)}};
+$("share").onclick=async()=>{if(await copy(location.href))toast("Lien copié : il garde ton calcul","link")};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const i=+e.key;if(i>=1&&i<=MODES.length){e.preventDefault();setMode(MODES[i-1].id,true)}
+});
+// Coller un nombre ailleurs que dans un champ : il remplit le premier champ
+document.addEventListener("paste",e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  const t=(e.clipboardData?.getData("text")||"").trim(),n=num(t);if(n===null||Number.isNaN(n))return;
+  const inp=document.querySelector("#sentence input");S.v[S.mode][inp.dataset.k]=t;inp.value=t;size(inp);compute();inp.focus();toast("Nombre collé","paste")});
+
+// --- Démarrage ---
+loadHash();drawHist();setMode(S.mode);booted=true;
+addEventListener("hashchange",()=>{loadHash();setMode(S.mode)});
+
+fetch("/tools.json").then(r=>r.json()).then(l=>{
+  const others=l.filter(t=>t.slug!=="calcul-pourcentage").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const el=$("related");if(!others.length)return;
+  el.innerHTML=others.map(t=>`<a class="tool-card" href="/outils/${t.slug}/"><span class="ic" style="background:var(--c-${t.categorie})">${icon(t.icone||t.categorie)}</span><h3></h3><p></p><span class="go">Utiliser l'outil ${icon("arrow")}</span></a>`).join("");
+  [...el.children].forEach((a,i)=>{a.querySelector("h3").textContent=others[i].titre;a.querySelector("p").textContent=others[i].description});
+});
+</script>
+</body>
+</html>
