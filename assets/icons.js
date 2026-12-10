@@ -30,6 +30,8 @@ window.ICONS = {
   retour: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   plusmoins: '<path d="M12 4v10M7 9h10"/><path d="M7 19h10"/>',
   fraction: '<circle cx="12" cy="5.5" r="1.5"/><path d="M5 12h14"/><circle cx="12" cy="18.5" r="1.5"/>',
+  calendrier: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
   logo:'<path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l4 4 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>'
 };
 window.icon = (name, extra='') =>

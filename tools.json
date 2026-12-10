@@ -30,5 +30,13 @@
     "categorie": "calculs",
     "icone": "pourcentage",
     "date": "2026-12-03"
+  },
+  {
+    "slug": "jours-entre-deux-dates",
+    "titre": "Nombre de jours entre deux dates",
+    "description": "Jours calendaires, ouvrés et ouvrables entre deux dates, jours fériés français déduits, ou une date + X jours.",
+    "categorie": "productivite",
+    "icone": "calendrier",
+    "date": "2026-12-10"
   }
 ]

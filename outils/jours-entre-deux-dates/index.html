@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nombre de jours entre deux dates : calcul des jours ouvrés (gratuit) — Outils pratiques</title>
+<meta name="description" content="Calcule le nombre de jours entre deux dates : jours calendaires, ouvrés et ouvrables, jours fériés français déduits, durée en mois et semaines. Ajoute aussi des jours à une date. Gratuit, sans inscription.">
+<link rel="canonical" href="https://outils-pratiques.vercel.app/outils/jours-entre-deux-dates/">
+<meta property="og:title" content="Nombre de jours entre deux dates — jours ouvrés et fériés">
+<meta property="og:description" content="Jours calendaires, ouvrés, ouvrables et jours fériés entre deux dates, directement dans ton navigateur.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161b'/%3E%3Cpath d='M19.3 7.3a5.3 5.3 0 0 0-7 7L5.3 21.3l5.4 5.4 7-7a5.3 5.3 0 0 0 7-7l-3.2 3.2-3.5-.8-.8-3.5z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{font:inherit;font-size:14px;font-weight:500;border:0;border-radius:9px;padding:9px 6px;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.2}
+.seg button svg{width:17px;height:17px;flex-shrink:0}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.1);font-weight:600}
+.dates{display:flex;flex-direction:column;gap:10px}
+.datef{background:var(--soft);border-radius:14px;padding:12px 14px 12px}
+.datef-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.datef-top label{font-size:13.5px;font-weight:600}
+.datef input[type=date]{width:100%;height:48px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);font:600 17px var(--sans);font-variant-numeric:tabular-nums;padding:0 12px;transition:border-color .15s,box-shadow .15s;min-width:0}
+.datef input[type=date]:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-productivite) 30%,transparent)}
+.datef input.bad{border-color:#e5484d}
+.datef small{display:block;margin-top:7px;font-size:13px;color:var(--muted);min-height:1.2em}
+.datef small b{color:var(--ink);font-weight:600}
+.swaprow{display:flex;justify-content:center;margin:-17px 0;position:relative;z-index:1}
+.round{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgb(0 0 0/.06);transition:transform .2s,border-color .15s}
+.round:hover{border-color:var(--ink);transform:rotate(180deg)}
+.round svg{width:17px;height:17px;transform:rotate(90deg)}
+.link-btn{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;padding:3px 6px;border-radius:6px}
+.link-btn:hover{color:var(--ink);background:var(--panel)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.quick .chip{font-size:13px;padding:6px 11px}
+.toggles{display:flex;flex-direction:column;gap:8px}
+.tg{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:border-color .15s}
+.tg:hover{border-color:var(--ink)}
+.tg[hidden]{display:none}
+.tg i{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:transparent;transition:background .15s,border-color .15s}
+.tg i svg{width:14px;height:14px;stroke-width:3}
+.tg[aria-pressed="true"] i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tg span{display:flex;flex-direction:column;font-size:14.5px;font-weight:600;line-height:1.3}
+.tg small{font-size:12.5px;font-weight:500;color:var(--muted)}
+.addrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+.pm{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.pm button{font:700 20px/1 var(--sans);border:0;border-radius:9px;width:44px;background:none;color:var(--muted);cursor:pointer}
+.pm button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.1)}
+.nbox{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:52px;transition:border-color .15s,box-shadow .15s}
+.nbox:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-productivite) 30%,transparent)}
+.nbox.bad{border-color:#e5484d}
+.nbox input{flex:1;min-width:0;border:0;background:none;font:700 22px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);padding:0}
+.nbox input:focus{outline:none}
+.nbox span{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.units{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.err-msg{margin:8px 2px 0;font-size:13.5px;color:#e5484d;font-weight:600}
+.tip{font-size:13px;color:var(--muted);margin:0;line-height:1.7}
+kbd{font:600 12px var(--sans);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--ink)}
+.stage{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px}
+.res-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.res-top .lbl{margin:0}
+.tag{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.warn{background:#fff3d6;color:#9a5b00}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(46px,6.5vw,72px);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big small{font-size:.45em;color:var(--muted);font-weight:600;margin-left:6px;letter-spacing:-.01em}
+.big.date{font-size:clamp(32px,4.6vw,50px);letter-spacing:-.025em}
+.big.date small{display:block;margin:4px 0 0;font-size:.48em}
+.big.empty{color:var(--line)}
+.phrase{margin:10px 0 0;font-size:16.5px;color:var(--muted);max-width:60ch}
+.phrase b{color:var(--ink)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pills span{font-size:13.5px;font-weight:600;background:var(--soft);border-radius:999px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.split{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.split .lbl{margin-bottom:10px}
+.sbar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--soft);gap:2px}
+.sbar i{display:block;height:100%;min-width:3px;transition:flex-grow .3s ease}
+.k-o{background:var(--c-productivite)}.k-s{background:#c7c5bd}.k-d{background:#9b9a93}.k-f{background:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.legend i{width:10px;height:10px;border-radius:3px;display:block}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fact{background:var(--soft);border-radius:12px;padding:12px 14px;min-width:0}
+.fact span{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.fact b{display:block;font-family:var(--display);font-size:20px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.fact b em{font-style:normal;font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+.panel-head .lbl{margin:0}
+.count{font-size:12.5px;font-weight:600;color:var(--muted)}
+.hols{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hols li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.hols li:first-child{border-top:0;padding-top:0}
+.hols li b{font-weight:600}
+.hols li span{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.hols li em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:-2px}
+.hols-empty{font-size:14px;color:var(--muted);margin:0}
+.more{margin-top:10px}
+.bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.bar .btn svg{width:18px;height:18px}
+.examples{display:flex;flex-wrap:wrap;gap:6px}
+.examples .chip{font-size:13.5px}
+.examples .chip b{font-weight:600;color:#b86e00}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;align-items:center;gap:8px;z-index:20;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+.types{min-width:540px}
+.months{min-width:360px}
+.months td:nth-child(2),.months td:nth-child(3),.months th:nth-child(2),.months th:nth-child(3){text-align:right}
+.months tfoot td{font-weight:700;color:var(--ink);background:var(--soft)}
+.related{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+@media (prefers-color-scheme:dark){
+  .k-s{background:#55545c}.k-d{background:#7a7982}
+  .tag.warn{background:#3a2a0c;color:#ffc861}
+  .examples .chip b{color:#ffc861}
+}
+@media (max-width:900px){.stage{position:static}}
+@media (max-width:520px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bar .btn{flex:1;white-space:nowrap;padding-inline:12px;font-size:14.5px}
+  .shortcut-tip{display:none}
+  .seg button{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" data-icon="logo"></span>Outils pratiques</a>
+  <nav><a href="/#outils">Les outils</a><a href="/#pourquoi" class="hide-sm">Pourquoi nous</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">Accueil</a> › <a href="/#outils">Productivité</a> › Jours entre deux dates</div>
+  <div class="tool-hero">
+    <span class="ic" style="background:var(--c-productivite)" data-icon="calendrier"></span>
+    <div>
+      <h1>Calculer le nombre de jours entre deux dates</h1>
+      <p>Jours calendaires, jours ouvrés et ouvrables, jours fériés français déduits automatiquement. Tu peux aussi ajouter ou retirer des jours à une date pour trouver une échéance.</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="panel controls">
+      <div class="field">
+        <span class="lbl" id="modeLbl">1. Ce que tu veux calculer</span>
+        <div class="seg" id="mode" role="group" aria-labelledby="modeLbl">
+          <button type="button" data-m="duree" aria-pressed="true"><span data-icon="calendrier" style="display:inline-flex"></span>Entre deux dates</button>
+          <button type="button" data-m="ajout" aria-pressed="false"><span data-icon="plus" style="display:inline-flex"></span>Ajouter des jours</button>
+        </div>
+      </div>
+
+      <!-- Mode : durée -->
+      <div class="field" id="fDuree">
+        <span class="lbl">2. Tes dates</span>
+        <div class="dates">
+          <div class="datef">
+            <div class="datef-top"><label for="du">Date de début</label><button class="link-btn" type="button" data-today="du">Aujourd'hui</button></div>
+            <input type="date" id="du" min="1600-01-01" max="9999-12-31">
+            <small id="duInfo"></small>
+          </div>
+          <div class="swaprow"><button class="round" id="swap" type="button" aria-label="Inverser les deux dates" title="Inverser les dates"><span data-icon="swap" style="display:inline-flex"></span></button></div>
+          <div class="datef">
+            <div class="datef-top"><label for="au">Date de fin</label><button class="link-btn" type="button" data-today="au">Aujourd'hui</button></div>
+            <input type="date" id="au" min="1600-01-01" max="9999-12-31">
+            <small id="auInfo"></small>
+            <div class="quick" id="quick" aria-label="Raccourcis pour la date de fin"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode : ajout -->
+      <div class="field" id="fAjout" hidden>
+        <span class="lbl">2. Ta date et ta durée</span>
+        <div class="dates">
+          <div class="datef">
+            <div class="datef-top"><label for="dep">Date de départ</label><button class="link-btn" type="button" data-today="dep">Aujourd'hui</button></div>
+            <input type="date" id="dep" min="1600-01-01" max="9999-12-31">
+            <small id="depInfo"></small>
+          </div>
+          <div>
+            <div class="addrow">
+              <div class="pm" id="op" role="group" aria-label="Ajouter ou retirer">
+                <button type="button" data-o="1" aria-pressed="true" aria-label="Ajouter">+</button>
+                <button type="button" data-o="-1" aria-pressed="false" aria-label="Retirer">−</button>
+              </div>
+              <label class="nbox" id="nbox"><input id="n" inputmode="numeric" autocomplete="off" value="30" aria-label="Nombre"><span id="nUnit">jours</span></label>
+            </div>
+            <div class="seg units" id="unit" role="group" aria-label="Unité">
+              <button type="button" data-u="j" aria-pressed="true">Jours</button>
+              <button type="button" data-u="o" aria-pressed="false">Jours ouvrés</button>
+              <button type="button" data-u="s" aria-pressed="false">Semaines</button>
+              <button type="button" data-u="m" aria-pressed="false">Mois</button>
+            </div>
+            <p class="err-msg" id="nErr" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">3. Les options</span>
+        <div class="toggles">
+          <button type="button" class="tg" id="tFin" aria-pressed="false"><i data-icon="check"></i><span>Compter aussi le dernier jour<small>Du lundi au vendredi = 5 jours au lieu de 4</small></span></button>
+          <button type="button" class="tg" id="tAlsace" aria-pressed="false"><i data-icon="check"></i><span>Alsace-Moselle<small>Ajoute le Vendredi saint et le 26 décembre</small></span></button>
+        </div>
+      </div>
+
+      <p class="tip">Tu peux coller une date (<kbd>25/12/2026</kbd>, « 1er mai 2027 »…) : elle remplit le champ actif. <span class="shortcut-tip"><kbd>1</kbd> et <kbd>2</kbd> changent de calcul, <kbd>I</kbd> inverse les dates.</span></p>
+    </div>
+
+    <div class="stage">
+      <div class="panel">
+        <div class="res-top"><span class="lbl" id="resLbl">Résultat</span><span class="tag" id="tag" hidden></span></div>
+        <div class="big" id="big" aria-live="polite"></div>
+        <p class="phrase" id="phrase"></p>
+        <div class="pills" id="pills"></div>
+        <div class="split" id="split">
+          <span class="lbl">Répartition des jours comptés</span>
+          <div class="sbar" id="sbar" aria-hidden="true"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+
+      <div class="facts" id="facts"></div>
+
+      <div class="bar">
+        <button class="btn ghost" id="share" type="button"><span data-icon="link" style="display:inline-flex"></span>Copier le lien</button>
+        <button class="btn" id="copy" type="button"><span data-icon="copy" style="display:inline-flex"></span>Copier le résultat</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="lbl">Jours fériés dans la période</span><span class="count" id="holCount"></span></div>
+        <ul class="hols" id="hols"></ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="lbl">Exemples à tester</span></div>
+        <div class="examples" id="examples"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>Jours calendaires, ouvrables, ouvrés : quelle différence ?</h2>
+    <p>Un délai ne se compte pas toujours de la même façon. Un contrat, un préavis ou une livraison peut parler de jours « calendaires », « ouvrables » ou « ouvrés » : le résultat change beaucoup.</p>
+    <div class="table-wrap"><table class="sizes types">
+      <thead><tr><th>Type de jour</th><th>Ce qui est compté</th><th>Dans une semaine sans férié</th></tr></thead>
+      <tbody>
+        <tr><td>Jours calendaires</td><td>Tous les jours, week-ends et fériés compris</td><td>7</td></tr>
+        <tr><td>Jours ouvrables</td><td>Du lundi au samedi, sauf jours fériés chômés</td><td>6</td></tr>
+        <tr><td>Jours ouvrés</td><td>Les jours travaillés, en général du lundi au vendredi, sauf fériés</td><td>5</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Comment calculer le nombre de jours entre deux dates ?</h2>
+    <p>On compte les jours qui séparent les deux dates : du 10 au 25 décembre, il y a <strong>15 jours</strong>. C'est l'écart « classique », celui d'un compte à rebours. Si tu veux compter le premier <em>et</em> le dernier jour, par exemple pour la durée d'un séjour ou d'un congé, ajoute 1 : du 10 au 25 décembre inclus, cela fait <strong>16 jours</strong>. L'option « Compter aussi le dernier jour » fait ce choix pour toi.</p>
+    <p>Pour les jours ouvrés, l'outil retire les samedis, les dimanches et les jours fériés qui tombent en semaine. Les jours fériés sont calculés pour chaque année, y compris ceux qui dépendent de Pâques (lundi de Pâques, Ascension, lundi de Pentecôte).</p>
+
+    <h2>Les jours fériés en France en 2027</h2>
+    <div class="table-wrap"><table class="sizes">
+      <thead><tr><th>Jour férié</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr><td>Jour de l'an</td><td>vendredi 1er janvier</td></tr>
+        <tr><td>Lundi de Pâques</td><td>lundi 29 mars</td></tr>
+        <tr><td>Fête du Travail</td><td>samedi 1er mai</td></tr>
+        <tr><td>Ascension</td><td>jeudi 6 mai</td></tr>
+        <tr><td>Victoire 1945</td><td>samedi 8 mai</td></tr>
+        <tr><td>Lundi de Pentecôte</td><td>lundi 17 mai</td></tr>
+        <tr><td>Fête nationale</td><td>mercredi 14 juillet</td></tr>
+        <tr><td>Assomption</td><td>dimanche 15 août</td></tr>
+        <tr><td>Toussaint</td><td>lundi 1er novembre</td></tr>
+        <tr><td>Armistice 1918</td><td>jeudi 11 novembre</td></tr>
+        <tr><td>Noël</td><td>samedi 25 décembre</td></tr>
+      </tbody>
+    </table></div>
+    <p>En Alsace et en Moselle, deux jours s'ajoutent : le Vendredi saint (26 mars 2027) et la Saint-Étienne (dimanche 26 décembre 2027).</p>
+
+    <h2>Nombre de jours ouvrés par mois en 2027</h2>
+    <p>En comptant le lundi de Pentecôte comme férié, l'année 2027 compte <strong>254 jours ouvrés</strong> et <strong>303 jours ouvrables</strong>. Plusieurs fériés tombent un samedi ou un dimanche cette année-là, ce qui en fait une année riche en jours travaillés.</p>
+    <div class="table-wrap"><table class="sizes months">
+      <thead><tr><th>Mois</th><th>Jours ouvrés</th><th>Jours ouvrables</th></tr></thead>
+      <tbody id="moisBody">
+        <tr><td>Janvier</td><td>20</td><td>25</td></tr>
+        <tr><td>Février</td><td>20</td><td>24</td></tr>
+        <tr><td>Mars</td><td>22</td><td>26</td></tr>
+        <tr><td>Avril</td><td>22</td><td>26</td></tr>
+        <tr><td>Mai</td><td>19</td><td>22</td></tr>
+        <tr><td>Juin</td><td>22</td><td>26</td></tr>
+        <tr><td>Juillet</td><td>21</td><td>26</td></tr>
+        <tr><td>Août</td><td>22</td><td>26</td></tr>
+        <tr><td>Septembre</td><td>22</td><td>26</td></tr>
+        <tr><td>Octobre</td><td>21</td><td>26</td></tr>
+        <tr><td>Novembre</td><td>20</td><td>24</td></tr>
+        <tr><td>Décembre</td><td>23</td><td>26</td></tr>
+      </tbody>
+      <tfoot><tr><td>Total 2027</td><td>254</td><td>303</td></tr></tfoot>
+    </table></div>
+
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details open><summary>Faut-il compter le premier et le dernier jour ?</summary><p>Par défaut, l'outil compte l'écart entre les deux dates, comme un compte à rebours : du lundi au vendredi, il y a 4 jours. Pour une durée de séjour, de location ou de congé où les deux jours comptent, active « Compter aussi le dernier jour » : du lundi au vendredi inclus, cela fait 5 jours. La période exacte comptée est rappelée sous le résultat.</p></details>
+      <details><summary>Comment calculer des jours ouvrés entre deux dates ?</summary><p>Compte les jours du lundi au vendredi entre les deux dates, puis retire les jours fériés qui tombent en semaine. L'outil le fait automatiquement et affiche la liste des fériés retirés. Un jour férié qui tombe un samedi ou un dimanche ne change pas le nombre de jours ouvrés.</p></details>
+      <details><summary>Le lundi de Pentecôte est-il compté comme férié ?</summary><p>Oui, c'est un jour férié légal. Mais beaucoup d'entreprises en font la « journée de solidarité », travaillée. Si c'est ton cas, ajoute un jour au nombre de jours ouvrés affiché quand la période contient le lundi de Pentecôte.</p></details>
+      <details><summary>Que donne « 31 janvier + 1 mois » ?</summary><p>Le 31 février n'existe pas : l'outil s'arrête au dernier jour du mois, soit le 28 février (ou le 29 les années bissextiles). C'est la règle la plus courante pour les échéances mensuelles.</p></details>
+      <details><summary>Combien y a-t-il de jours dans une année ?</summary><p>365 jours, et 366 les années bissextiles (2028, 2032…), qui ont un 29 février. Une année compte 52 semaines et 1 ou 2 jours.</p></details>
+      <details><summary>Mes dates sont-elles enregistrées quelque part ?</summary><p>Non. Le calcul se fait entièrement dans ton navigateur. Le bouton « Copier le lien » met simplement tes dates dans l'adresse de la page, pour que tu puisses retrouver ou partager ton calcul.</p></details>
+    </div>
+
+    <h2>D'autres outils</h2>
+  </div>
+  <div class="related" id="related"></div>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© 2026 Outils pratiques — gratuit, sans compte, sans pistage.</span>
+  <a href="/">Voir tous les outils</a>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DAY=864e5;
+const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const MOIS_C=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+
+// --- Dates en « numéro de jour » (jours depuis le 1er janvier 1970, en UTC : pas de piège d'heure d'été) ---
+function mk(y,m,d){const t=new Date(Date.UTC(2000,m,d));t.setUTCFullYear(y,m,d);return Math.round(t.getTime()/DAY)}
+function parts(n){const d=new Date(n*DAY);return {y:d.getUTCFullYear(),m:d.getUTCMonth(),d:d.getUTCDate()}}
+function fromIso(s){const r=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");if(!r)return null;const y=+r[1],m=+r[2]-1,d=+r[3];
+  if(y<1600||m>11||d<1||d>dim(y,m))return null;return mk(y,m,d)}
+function iso(n){const p=parts(n);return String(p.y).padStart(4,"0")+"-"+String(p.m+1).padStart(2,"0")+"-"+String(p.d).padStart(2,"0")}
+const dow=n=>((n%7)+7+4)%7; // 0 = dimanche (le 1er janvier 1970 était un jeudi)
+const dim=(y,m)=>[31,leap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m];
+function leap(y){return (y%4===0&&y%100!==0)||y%400===0}
+function today(){const d=new Date();return mk(d.getFullYear(),d.getMonth(),d.getDate())}
+const ord=d=>d===1?"1er":String(d);
+function long(n,wd=true){const p=parts(n);return (wd?JOURS[dow(n)]+" ":"")+ord(p.d)+" "+MOIS[p.m]+" "+p.y}
+function short(n){const p=parts(n);return JOURS[dow(n)].slice(0,3)+". "+ord(p.d)+" "+MOIS_C[p.m]+" "+p.y}
+function addMonths(n,k){const p=parts(n);const t=p.m+k,y=p.y+Math.floor(t/12),m=((t%12)+12)%12;return mk(y,m,Math.min(p.d,dim(y,m)))}
+function isoWeek(n){const d=dow(n)||7,th=n+4-d;return 1+Math.floor((th-mk(parts(th).y,0,1))/7)}
+const nf=x=>x.toLocaleString("fr-FR");
+const pl=(x,s,p)=>nf(x)+" "+(Math.abs(x)>1?(p||s+"s"):s);
+
+// --- Jours fériés français (Code du travail, art. L3133-1) ---
+function paques(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+  h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;
+  return mk(y,mo-1,da)}
+const HC={};
+function feries(y,al){
+  const key=y+(al?"a":"");if(HC[key])return HC[key];
+  const p=paques(y);
+  const L=[[mk(y,0,1),"Jour de l'an"],[p+1,"Lundi de Pâques"],[mk(y,4,1),"Fête du Travail"],[mk(y,4,8),"Victoire 1945"],[p+39,"Ascension"],
+    [p+50,"Lundi de Pentecôte"],[mk(y,6,14),"Fête nationale"],[mk(y,7,15),"Assomption"],[mk(y,10,1),"Toussaint"],[mk(y,10,11),"Armistice 1918"],[mk(y,11,25),"Noël"]];
+  if(al)L.push([p-2,"Vendredi saint"],[mk(y,11,26),"Saint-Étienne"]);
+  L.sort((a,b)=>a[0]-b[0]);return HC[key]=L;
+}
+function feriesEntre(a,b,al){const out=[];if(b<a)return out;
+  for(let y=parts(a).y;y<=parts(b).y;y++)for(const h of feries(y,al))if(h[0]>=a&&h[0]<=b)out.push(h);return out}
+function ferieDe(n,al){const h=feries(parts(n).y,al).find(x=>x[0]===n);return h?h[1]:null}
+const ouvre=(n,al)=>{const w=dow(n);return w>0&&w<6&&!ferieDe(n,al)};
+
+// Statistiques sur la période [a, b] incluse
+function stats(a,b,al){
+  const tot=b-a+1;if(tot<=0)return {tot:0,o:0,ov:0,sam:0,dim:0,fs:0,hols:[]};
+  const cnt=[0,0,0,0,0,0,0],wk=Math.floor(tot/7);for(let i=0;i<7;i++)cnt[i]=wk;
+  for(let i=0;i<tot%7;i++)cnt[(dow(a)+i)%7]++;
+  const hols=feriesEntre(a,b,al);
+  const fSem=hols.filter(h=>dow(h[0])>=1&&dow(h[0])<=5).length,fSam=hols.filter(h=>dow(h[0])===6).length;
+  const lv=cnt[1]+cnt[2]+cnt[3]+cnt[4]+cnt[5];
+  return {tot,o:lv-fSem,ov:lv+cnt[6]-fSem-fSam,sam:cnt[6],dim:cnt[0],fs:fSem,hols};
+}
+// Écart en années, mois et jours (le 31 janv. + 1 mois = 28 ou 29 févr.)
+function ymd(a,b){const A=parts(a),B=parts(b);let m=(B.y-A.y)*12+(B.m-A.m);if(addMonths(a,m)>b)m--;return {y:Math.floor(m/12),m:m%12,d:b-addMonths(a,m),tm:m}}
+function dur(o){const p=[];if(o.y)p.push(pl(o.y,"an"));if(o.m)p.push(nf(o.m)+" mois");if(o.d||!p.length)p.push(pl(o.d,"jour"));
+  return p.length>1?p.slice(0,-1).join(", ")+" et "+p.at(-1):p[0]}
+
+// --- État ---
+const t0=today(),y0=parts(t0).y,noel=mk(y0,11,25);
+const S={mode:"duree",du:iso(t0),au:iso(t0<noel?noel:mk(y0+1,0,1)),dep:iso(t0),n:"30",op:1,u:"j",fin:false,al:false};
+let lastFocus="au";
+
+// --- Interface ---
+function press(sel,fn){document.querySelectorAll(sel).forEach(b=>b.setAttribute("aria-pressed",fn(b)))}
+$("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b)setMode(b.dataset.m)});
+function setMode(m,focus){S.mode=m;press("#mode button",b=>b.dataset.m===m);$("fDuree").hidden=m!=="duree";$("fAjout").hidden=m!=="ajout";
+  lastFocus=m==="duree"?"au":"dep";compute();if(focus)$(m==="duree"?"du":"dep").focus()}
+["du","au","dep"].forEach(k=>{const el=$(k);
+  el.addEventListener("input",()=>{S[k]=el.value;compute()});
+  el.addEventListener("focus",()=>lastFocus=k);
+});
+document.querySelectorAll("[data-today]").forEach(b=>b.onclick=()=>{const k=b.dataset.today;S[k]=iso(today());$(k).value=S[k];compute();toast("Date du jour","calendrier")});
+$("swap").onclick=swap;
+function swap(){[S.du,S.au]=[S.au,S.du];$("du").value=S.du;$("au").value=S.au;compute()}
+$("op").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b)return;S.op=+b.dataset.o;press("#op button",x=>x===b);compute()});
+$("unit").addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;S.u=b.dataset.u;press("#unit button",x=>x===b);compute()});
+$("n").addEventListener("input",e=>{S.n=e.target.value;compute()});
+$("n").addEventListener("keydown",e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();const v=(parseInt(S.n,10)||0)+(e.key==="ArrowUp"?1:-1);if(v>=0){S.n=String(v);$("n").value=S.n;compute()}}});
+$("tFin").onclick=()=>{S.fin=!S.fin;compute()};
+$("tAlsace").onclick=()=>{S.al=!S.al;compute()};
+
+const QUICK=[["+7 jours",n=>n+7],["+30 jours",n=>n+30],["+3 mois",n=>addMonths(n,3)],["+6 mois",n=>addMonths(n,6)],["+1 an",n=>addMonths(n,12)],["31 décembre",n=>mk(parts(n).y,11,31)]];
+$("quick").innerHTML=QUICK.map((q,i)=>`<button type="button" class="chip" data-i="${i}">${q[0]}</button>`).join("");
+$("quick").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;const a=fromIso(S.du)??today();
+  S.au=iso(QUICK[+b.dataset.i][1](a));$("au").value=S.au;compute()});
+
+const UNIT={j:["jour","jours"],o:["jour ouvré","jours ouvrés"],s:["semaine","semaines"],m:["mois","mois"]};
+
+// --- Calcul ---
+let last=null;
+function info(k,n){$(k+"Info").innerHTML=n==null?(S[k]?"Date invalide":"&nbsp;"):`<b>${JOURS[dow(n)][0].toUpperCase()+JOURS[dow(n)].slice(1)}</b> · semaine ${isoWeek(n)}${n===today()?" · aujourd'hui":""}${ferieDe(n,S.al)?" · "+ferieDe(n,S.al):""}`;
+  $(k).classList.toggle("bad",!!S[k]&&n==null)}
+
+function compute(){
+  $("tFin").setAttribute("aria-pressed",S.fin);$("tAlsace").setAttribute("aria-pressed",S.al);
+  $("tFin").hidden=S.mode!=="duree";
+  S.mode==="duree"?computeDuree():computeAjout();
+  saveHash();
+}
+function empty(msg){
+  last=null;$("big").className="big empty";$("big").textContent="—";$("phrase").textContent=msg;
+  $("pills").innerHTML="";$("split").hidden=true;$("facts").hidden=true;$("tag").hidden=true;$("copy").disabled=true;
+  $("hols").innerHTML='<li><p class="hols-empty">Les jours fériés de la période s\'afficheront ici.</p></li>';$("holCount").textContent="";
+}
+function showHols(list,label){
+  $("holCount").textContent=list.length?pl(list.length,"jour"):"";
+  if(!list.length){$("hols").innerHTML=`<li><p class="hols-empty">${label||"Aucun jour férié dans cette période."}</p></li>`;return}
+  const max=8,shown=list.slice(0,max);
+  $("hols").innerHTML=shown.map(([n,nm])=>{const w=dow(n);return `<li><b>${nm}</b><span>${short(n)}</span>${w===0||w===6?`<em>Tombe un ${JOURS[w]} : ne change pas les jours ouvrés</em>`:""}</li>`}).join("")+
+    (list.length>max?`<li><p class="hols-empty">… et ${pl(list.length-max,"autre jour férié","autres jours fériés")}.</p></li>`:"");
+}
+function bar(st){
+  const segs=[["k-o","Jours ouvrés",st.o],["k-s","Samedis",st.sam],["k-d","Dimanches",st.dim],["k-f","Fériés en semaine",st.fs]];
+  $("split").hidden=!st.tot;
+  $("sbar").innerHTML=segs.filter(s=>s[2]>0).map(s=>`<i class="${s[0]}" style="flex-grow:${s[2]}"></i>`).join("");
+  $("legend").innerHTML=segs.map(s=>`<span><i class="${s[0]}"></i>${s[1]} <b>${nf(s[2])}</b></span>`).join("");
+}
+
+function computeDuree(){
+  const a0=fromIso(S.du),b0=fromIso(S.au);
+  info("du",a0);info("au",b0);
+  if(a0==null||b0==null)return empty(!S.du||!S.au?"Choisis deux dates pour voir le nombre de jours.":"Une des dates n'est pas valide.");
+  const inv=b0<a0,a=inv?b0:a0,b=inv?a0:b0;
+  const end=S.fin?b:b-1;                 // dernier jour réellement compté
+  const days=end-a+1;                    // = b - a (+1 si dernier jour inclus)
+  const st=stats(a,end,S.al),o=ymd(a,end+1);
+  $("resLbl").textContent=S.fin?"Durée, dernier jour inclus":"Écart entre les dates";
+  $("big").className="big";$("big").innerHTML=nf(days)+`<small>${days>1?"jours":"jour"}</small>`;
+  const t=$("tag");
+  if(inv){t.hidden=false;t.className="tag warn";t.textContent="Dates inversées"}
+  else if(a===today()&&b>a){t.hidden=false;t.className="tag";t.textContent="Dans "+pl(b-a,"jour")}
+  else t.hidden=true;
+  $("phrase").innerHTML=days===0?`Les deux dates sont identiques : <b>${long(a)}</b>. Active « Compter aussi le dernier jour » pour compter cette journée.`
+    :`Du <b>${long(a)}</b> au <b>${long(b)}</b>${S.fin?" inclus":""}, il y a <b>${pl(days,"jour")}</b>${inv?", la date de fin étant avant la date de début":""}.`
+    +(days?` <br><span style="font-size:14px">Période comptée : du ${short(a)} au ${short(end)} inclus.</span>`:"");
+  const pills=[];
+  if(days>0){
+    if(o.tm>0)pills.push(dur(o));
+    if(days>=7)pills.push(pl(Math.floor(days/7),"semaine")+(days%7?" et "+pl(days%7,"jour"):""));
+    pills.push(pl(days*24,"heure"));
+  }
+  $("pills").innerHTML=pills.map(p=>`<span>${p}</span>`).join("");
+  bar(st);
+  $("facts").hidden=false;
+  $("facts").innerHTML=[["Jours ouvrés",nf(st.o),"lun.–ven."],["Jours ouvrables",nf(st.ov),"lun.–sam."],["Jours de week-end",nf(st.sam+st.dim)],
+    ["Jours fériés",nf(st.hols.length),st.fs?"dont "+st.fs+" en semaine":""],["Semaines",(days/7).toLocaleString("fr-FR",{maximumFractionDigits:1})],["Mois (env.)",(days/30.4375).toLocaleString("fr-FR",{maximumFractionDigits:1})]]
+    .map(([l,v,s])=>`<div class="fact"><span>${l}</span><b>${v}${s?`<em>${s}</em>`:""}</b></div>`).join("");
+  showHols(st.hols,days?null:"Aucun jour compté pour l'instant.");
+  last={txt:`Du ${long(a)} au ${long(b)}${S.fin?" inclus":""} : ${pl(days,"jour")}, dont ${pl(st.o,"jour ouvré","jours ouvrés")}.`,short:pl(days,"jour")};
+  $("copy").disabled=false;
+}
+
+function computeAjout(){
+  const a=fromIso(S.dep);info("dep",a);
+  const raw=String(S.n).replace(/[\s ]/g,""),k=/^\d+$/.test(raw)?parseInt(raw,10):NaN;
+  const u=S.u,unitW=UNIT[u];$("nUnit").textContent=k===1?unitW[0]:unitW[1];
+  const lim={j:3e6,o:1e5,s:4e5,m:9e4}[u];
+  const bad=!raw||isNaN(k)||k>lim;
+  $("nbox").classList.toggle("bad",!!raw&&bad);
+  $("nErr").hidden=!(raw&&bad);$("nErr").textContent=isNaN(k)?"Entre un nombre entier, par exemple 30.":"Ce nombre est trop grand.";
+  if(a==null)return empty(S.dep?"La date de départ n'est pas valide.":"Choisis une date de départ.");
+  if(bad)return empty(raw?"Corrige le nombre en rouge pour voir la date.":"Entre un nombre de "+unitW[1]+".");
+  let r,skipped=0;
+  if(u==="j")r=a+S.op*k;else if(u==="s")r=a+S.op*k*7;else if(u==="m")r=addMonths(a,S.op*k);
+  else{r=a;let c=0;while(c<k){r+=S.op;if(ouvre(r,S.al))c++;else if(ferieDe(r,S.al)&&dow(r)>0&&dow(r)<6)skipped++}}
+  if(parts(r).y<1600||parts(r).y>9999)return empty("La date obtenue sort du calendrier pris en charge (1600 à 9999).");
+  const lo=Math.min(a,r),hi=Math.max(a,r),gap=hi-lo;
+  $("resLbl").textContent=S.op>0?"Date d'arrivée":"Date de départ";
+  const p=parts(r);
+  $("big").className="big date";
+  $("big").innerHTML=`${ord(p.d)} ${MOIS[p.m]} ${p.y}<small>${JOURS[dow(r)]} · semaine ${isoWeek(r)}</small>`;
+  const fer=ferieDe(r,S.al),w=dow(r),t=$("tag");
+  if(fer){t.hidden=false;t.className="tag warn";t.textContent="Jour férié : "+fer}
+  else if(w===0||w===6){t.hidden=false;t.className="tag warn";t.textContent="Tombe un "+JOURS[w]}
+  else if(r===today()){t.hidden=false;t.className="tag";t.textContent="Aujourd'hui"}
+  else t.hidden=true;
+  const qty=k===1?"1 "+unitW[0]:nf(k)+" "+unitW[1];
+  $("phrase").innerHTML=`${S.op>0?"":"Il y a "}<b>${qty}</b> ${S.op>0?"après le":"avant le"} <b>${long(a)}</b>, ${S.op>0?"on sera":"c'était"} le <b>${long(r)}</b>.`
+    +(u==="m"&&parts(a).d>p.d?` <br><span style="font-size:14px">Ce mois-là n'a pas de ${parts(a).d} : la date s'arrête au dernier jour du mois.</span>`:"")
+    +(u==="o"?` <br><span style="font-size:14px">Le ${short(a)} n'est pas compté : le 1er jour ouvré est le suivant.</span>`:"");
+  const st=stats(lo+(S.op>0?1:0),hi-(S.op>0?0:1),S.al);
+  const pills=[pl(gap,"jour calendaire","jours calendaires")];
+  if(gap>=7)pills.push(pl(Math.floor(gap/7),"semaine")+(gap%7?" et "+pl(gap%7,"jour"):""));
+  const o=ymd(lo,hi);if(o.tm>0)pills.push(dur(o));
+  $("pills").innerHTML=pills.map(x=>`<span>${x}</span>`).join("");
+  bar(st);
+  $("facts").hidden=false;
+  $("facts").innerHTML=[["Jours calendaires",nf(gap)],["Jours ouvrés",nf(st.o),"lun.–ven."],["Jours ouvrables",nf(st.ov),"lun.–sam."],
+    ["Week-ends",nf(st.sam+st.dim),"jours"],["Jours fériés",nf(st.hols.length),u==="o"&&skipped?skipped+" sautés":""],["Semaine n°",String(isoWeek(r))]]
+    .map(([l,v,s])=>`<div class="fact"><span>${l}</span><b>${v}${s?`<em>${s}</em>`:""}</b></div>`).join("");
+  showHols(st.hols,gap?null:"Aucun jour dans la période.");
+  last={txt:long(r),short:long(r)};
+  $("copy").disabled=false;
+}
+
+// --- Coller une date ---
+function parseDate(txt){
+  let s=txt.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+/,"");
+  let r=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(r)return valid(+r[1],+r[2]-1,+r[3]);
+  r=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/.exec(s);if(r){let y=+r[3];if(r[3].length===2)y+=2000;return valid(y,+r[2]-1,+r[1])}
+  r=/^(\d{1,2})(?:er)?\s+([a-z.]+)\s+(\d{4})$/.exec(s);
+  if(r){const m=MOIS.map(x=>x.normalize("NFD").replace(/[̀-ͯ]/g,"")).findIndex(x=>x.startsWith(r[2].replace(".","").slice(0,3)));if(m>=0)return valid(+r[3],m,+r[1])}
+  return null;
+}
+function valid(y,m,d){return y>=1600&&y<=9999&&m>=0&&m<12&&d>=1&&d<=dim(y,m)?mk(y,m,d):null}
+document.addEventListener("paste",e=>{
+  const ae=document.activeElement;if(ae&&ae.id==="n")return;
+  const n=parseDate(e.clipboardData?.getData("text")||"");if(n==null)return;
+  e.preventDefault();
+  let k=ae&&["du","au","dep"].includes(ae.id)?ae.id:lastFocus;if(S.mode==="duree"&&k==="dep")k="au";if(S.mode==="ajout")k="dep";
+  S[k]=iso(n);$(k).value=S[k];compute();toast("Date collée : "+short(n),"paste");
+});
+
+// --- Adresse partageable ---
+function saveHash(){
+  const p=S.mode==="duree"?new URLSearchParams({du:S.du,au:S.au}):new URLSearchParams({calcul:"ajout",depart:S.dep,n:S.n,unite:S.u,sens:S.op>0?"plus":"moins"});
+  if(S.fin&&S.mode==="duree")p.set("inclus","1");if(S.al)p.set("alsace","1");
+  try{history.replaceState(null,"","#"+p.toString())}catch(_){}
+}
+function loadHash(){
+  const p=new URLSearchParams(location.hash.slice(1));if(![...p.keys()].length)return;
+  if(p.get("calcul")==="ajout"){S.mode="ajout";if(p.get("depart"))S.dep=p.get("depart");if(p.get("n"))S.n=p.get("n");if(UNIT[p.get("unite")])S.u=p.get("unite");S.op=p.get("sens")==="moins"?-1:1}
+  else{S.mode="duree";if(p.get("du"))S.du=p.get("du");if(p.get("au"))S.au=p.get("au")}
+  S.fin=p.get("inclus")==="1";S.al=p.get("alsace")==="1";
+}
+function sync(){$("du").value=S.du;$("au").value=S.au;$("dep").value=S.dep;$("n").value=S.n;
+  press("#op button",b=>+b.dataset.o===S.op);press("#unit button",b=>b.dataset.u===S.u);setMode(S.mode)}
+
+// --- Exemples ---
+const EX=[
+  ["Noël","jours avant le 25 décembre",()=>{const t=today(),y=parts(t).y,n=mk(y,11,25);return {mode:"duree",du:iso(t),au:iso(t<=n?n:mk(y+1,11,25)),fin:false}}],
+  ["Année 2027","jours ouvrés",()=>({mode:"duree",du:"2027-01-01",au:"2027-12-31",fin:true})],
+  ["Mai 2027","mois des ponts",()=>({mode:"duree",du:"2027-05-01",au:"2027-05-31",fin:true})],
+  ["Délai","15 jours ouvrés",()=>({mode:"ajout",dep:iso(today()),n:"15",u:"o",op:1})],
+  ["Préavis","3 mois",()=>({mode:"ajout",dep:iso(today()),n:"3",u:"m",op:1})],
+  ["J+100","à partir d'aujourd'hui",()=>({mode:"ajout",dep:iso(today()),n:"100",u:"j",op:1})],
+  ["Il y a","1 000 jours",()=>({mode:"ajout",dep:iso(today()),n:"1000",u:"j",op:-1})]
+];
+$("examples").innerHTML=EX.map(([t,d],i)=>`<button type="button" class="chip" data-i="${i}"><b>${t}</b>${d}</button>`).join("");
+$("examples").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;Object.assign(S,EX[+b.dataset.i][2]());sync();
+  if(matchMedia("(max-width:900px)").matches)$("big").scrollIntoView({behavior:"smooth",block:"center"})});
+
+// --- Copier, raccourcis ---
+let toastT;
+function toast(msg,ic="check"){const t=$("toast");t.innerHTML=icon(ic)+"<span></span>";t.lastChild.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);return true}catch(_){const a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}a.remove();return ok}}
+$("copy").onclick=async()=>{if(!last)return;if(await copy(last.txt)){toast(last.short+" : copié");const b=$("copy");b.innerHTML=icon("check")+"Copié !";setTimeout(()=>b.innerHTML=icon("copy")+"Copier le résultat",1500)}};
+$("share").onclick=async()=>{if(await copy(location.href))toast("Lien copié : il garde tes dates","link")};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  if(e.key==="1"||e.key==="2"){e.preventDefault();setMode(e.key==="1"?"duree":"ajout",true)}
+  else if((e.key==="i"||e.key==="I")&&S.mode==="duree"){e.preventDefault();swap();toast("Dates inversées","swap")}
+});
+
+// --- Démarrage ---
+loadHash();sync();
+addEventListener("hashchange",()=>{loadHash();sync()});
+
+fetch("/tools.json").then(r=>r.json()).then(l=>{
+  const others=l.filter(t=>t.slug!=="jours-entre-deux-dates").sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const el=$("related");if(!others.length)return;
+  el.innerHTML=others.map(t=>`<a class="tool-card" href="/outils/${t.slug}/"><span class="ic" style="background:var(--c-${t.categorie})">${icon(t.icone||t.categorie)}</span><h3></h3><p></p><span class="go">Utiliser l'outil ${icon("arrow")}</span></a>`).join("");
+  [...el.children].forEach((a,i)=>{a.querySelector("h3").textContent=others[i].titre;a.querySelector("p").textContent=others[i].description});
+});
+</script>
+</body>
+</html>
