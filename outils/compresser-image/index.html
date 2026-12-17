@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compresser une image en ligne : réduire le poids d'une photo (gratuit) — Outils pratiques</title>
+<meta name="description" content="Réduis le poids de tes photos JPG, PNG ou WebP sans perte visible, ou vise un poids précis (200 Ko, 500 Ko, 1 Mo). Plusieurs images à la fois, comparaison avant/après. Gratuit, sans inscription, sans envoi de fichier.">
+<link rel="canonical" href="https://outils-pratiques.vercel.app/outils/compresser-image/">
+<meta property="og:title" content="Compresser une image — réduire le poids d'une photo">
+<meta property="og:description" content="Allège tes photos JPG, PNG ou WebP directement dans ton navigateur, avec comparaison avant/après.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316161b'/%3E%3Cpath d='M19.3 7.3a5.3 5.3 0 0 0-7 7L5.3 21.3l5.4 5.4 7-7a5.3 5.3 0 0 0 7-7l-3.2 3.2-3.5-.8-.8-3.5z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+[hidden]{display:none!important}
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px 16px;cursor:pointer;color:var(--muted);transition:border-color .15s,background .15s}
+.drop:hover,.drop.on{border-color:var(--c-images);background:color-mix(in srgb,var(--c-images) 9%,transparent)}
+.drop .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+.drop .ic svg{width:22px;height:22px}
+.drop b{color:var(--ink)}
+.drop small{font-size:12.5px}
+.drop.has{flex-direction:row;text-align:left;padding:12px 14px;border-style:solid}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{font:inherit;font-size:14px;font-weight:500;border:0;border-radius:9px;padding:8px 6px;background:none;color:var(--muted);cursor:pointer;line-height:1.25}
+.seg button small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.1);font-weight:600}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .chip{padding:7px 12px;font-size:13.5px}
+.row{display:flex;align-items:center;gap:10px}
+.row input[type=range]{flex:1;accent-color:var(--c-images)}
+.row output{font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;width:48px;text-align:right}
+.target{display:flex;align-items:center;gap:8px;margin-top:10px}
+.target input{width:110px;height:42px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--ink);font:600 16px var(--sans);font-variant-numeric:tabular-nums;padding:0 12px}
+.target input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-images) 30%,transparent)}
+.target span{color:var(--muted);font-size:14px}
+.note{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.stage{position:sticky;top:84px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.frame{background:var(--soft);border-radius:var(--radius);border:1px solid var(--line);padding:18px;display:grid;place-items:center;min-height:420px;position:relative;overflow:hidden}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);max-width:340px}
+.empty .big{width:72px;height:72px;border-radius:22px;background:var(--c-images);color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px color-mix(in srgb,var(--c-images) 35%,transparent)}
+.empty .big svg{width:34px;height:34px}
+.empty h3{color:var(--ink);font-size:21px}
+.empty p{margin:0;font-size:15px}
+.empty kbd{font:600 12px var(--sans);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink)}
+.cmp{position:relative;max-width:100%;line-height:0;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.12);background:repeating-conic-gradient(#d9d9d4 0 25%,#fff 0 50%) 0 0/18px 18px;user-select:none;touch-action:pan-y}
+.cmp img{display:block;max-width:100%;max-height:58vh;width:auto;height:auto}
+.cmp .after{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill;clip-path:inset(0 0 0 var(--pos,50%))}
+.cmp .line{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0/.15);pointer-events:none}
+.cmp .knob{position:absolute;top:50%;left:var(--pos,50%);width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:#fff;color:#16161b;display:grid;place-items:center;box-shadow:0 4px 14px rgb(0 0 0/.25);pointer-events:none}
+.cmp .knob svg{width:20px;height:20px}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cmp:has(input:focus-visible) .knob{outline:3px solid var(--accent);outline-offset:2px}
+.tag{position:absolute;top:10px;font:600 12px/1 var(--sans);color:#fff;background:rgb(0 0 0/.55);padding:6px 9px;border-radius:999px;pointer-events:none;backdrop-filter:blur(4px)}
+.tag.l{left:10px}.tag.r{right:10px}
+.busy{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--soft) 55%,transparent);font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s}
+.busy.on{opacity:1}
+.busy span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;display:flex;gap:8px;align-items:center}
+.busy i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--c-images);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.stat span{display:block;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.stat b{display:block;font:800 24px/1.15 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat small{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.gain b{color:#0d9467}
+.stat.gain.bad b{color:var(--muted)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar .msg{font-size:14px;color:var(--muted);flex:1;min-width:200px}
+.bar .msg b{color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn svg{width:18px;height:18px}
+.files{display:flex;flex-direction:column;gap:8px}
+.files-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.files-head h3{font-size:18px}
+.file{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px 8px 8px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.file[aria-current="true"]{border-color:var(--c-images);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-images) 18%,transparent)}
+.file img{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--soft)}
+.file .nm{min-width:0}
+.file .nm b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .nm small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.file .pct{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:#0d9467;background:color-mix(in srgb,#10b981 14%,transparent);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.file .pct.flat{color:var(--muted);background:var(--soft)}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{border-color:var(--ink)}
+.icon-btn svg{width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;transition:opacity .2s,transform .2s;pointer-events:none;display:flex;align-items:center;gap:8px;z-index:20;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;flex-shrink:0}
+.related{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+@media (max-width:900px){.stage{position:static}.frame{min-height:300px}}
+@media (max-width:520px){
+  .stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}.stat span{font-size:11px}.stat small{white-space:normal;font-size:12px;line-height:1.35}
+  .files-head .btns{width:100%}.files-head .btn{flex:1;padding:10px 8px;font-size:14px}
+  .file{grid-template-columns:42px minmax(0,1fr) auto;gap:10px}.file img{width:42px;height:42px}.file .icon-btn{display:none}
+  .bar .btns{width:100%}.bar .btns .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="logo" href="/"><span class="mark" data-icon="logo"></span>Outils pratiques</a>
+  <nav><a href="/#outils">Les outils</a><a href="/#pourquoi" class="hide-sm">Pourquoi nous</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">Accueil</a> › <a href="/#outils">Images</a> › Compresser une image</div>
+  <div class="tool-hero">
+    <span class="ic" style="background:var(--c-images)" data-icon="compresser"></span>
+    <div>
+      <h1>Compresser une image sans perdre en qualité</h1>
+      <p>Réduis le poids de tes photos JPG, PNG ou WebP, ou vise un poids précis comme 200 Ko ou 1 Mo. Plusieurs images à la fois, et rien n'est envoyé sur internet.</p>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="panel controls">
+      <div class="field">
+        <span class="lbl">1. Tes images</span>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choisir une ou plusieurs images">
+          <span class="ic" data-icon="upload"></span>
+          <span id="dropTxt"><b>Glisse tes images ici</b><br>ou clique pour les choisir<br><small>JPG, PNG, WebP · plusieurs à la fois</small></span>
+        </div>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple hidden>
+      </div>
+
+      <div class="field">
+        <span class="lbl">2. Le réglage</span>
+        <div class="seg two" id="mode">
+          <button type="button" data-m="q" aria-pressed="true">Par qualité</button>
+          <button type="button" data-m="t" aria-pressed="false">Poids à atteindre</button>
+        </div>
+        <div id="qBox" style="margin-top:14px">
+          <div class="seg" id="qPresets">
+            <button type="button" data-q="88" aria-pressed="false">Légère<small>qualité 88</small></button>
+            <button type="button" data-q="75" aria-pressed="true">Équilibrée<small>qualité 75</small></button>
+            <button type="button" data-q="55" aria-pressed="false">Forte<small>qualité 55</small></button>
+          </div>
+          <div class="row" style="margin-top:12px"><input type="range" id="q" min="10" max="100" value="75" aria-label="Qualité"><output id="qOut">75</output></div>
+        </div>
+        <div id="tBox" hidden style="margin-top:14px">
+          <div class="chips" id="tPresets">
+            <button type="button" class="chip" data-t="100" aria-pressed="false">100 Ko</button>
+            <button type="button" class="chip" data-t="200" aria-pressed="false">200 Ko</button>
+            <button type="button" class="chip" data-t="500" aria-pressed="true">500 Ko</button>
+            <button type="button" class="chip" data-t="1000" aria-pressed="false">1 Mo</button>
+            <button type="button" class="chip" data-t="2000" aria-pressed="false">2 Mo</button>
+          </div>
+          <label class="target" for="t"><input id="t" type="number" min="10" max="50000" step="10" value="500" inputmode="numeric"><span>Ko maximum par image</span></label>
+        </div>
+        <p class="note" id="pngNote" hidden>Le PNG est sans perte : la qualité ne s'applique pas. Pour un fichier vraiment plus léger, choisis JPG ou WebP, ou réduis la taille.</p>
+      </div>
+
+      <div class="field">
+        <span class="lbl">3. Le format</span>
+        <div class="seg" id="fmt">
+          <button type="button" data-f="image/jpeg" aria-pressed="true">JPG<small>photos</small></button>
+          <button type="button" data-f="image/webp" aria-pressed="false">WebP<small>le plus léger</small></button>
+          <button type="button" data-f="image/png" aria-pressed="false">PNG<small>sans perte</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">4. La taille maximale</span>
+        <div class="chips" id="sizes">
+          <button type="button" class="chip" data-s="0" aria-pressed="true">Originale</button>
+          <button type="button" class="chip" data-s="3840" aria-pressed="false">3840 px</button>
+          <button type="button" class="chip" data-s="1920" aria-pressed="false">1920 px</button>
+          <button type="button" class="chip" data-s="1280" aria-pressed="false">1280 px</button>
+          <button type="button" class="chip" data-s="800" aria-pressed="false">800 px</button>
+        </div>
+        <p class="note">Le plus grand côté est ramené à cette taille, sans déformer l'image. Une photo jamais agrandie.</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="frame" id="frame">
+        <div class="empty" id="empty">
+          <span class="big" data-icon="compresser"></span>
+          <h3>Ajoute une photo pour commencer</h3>
+          <p>Glisse-la n'importe où sur la page, choisis-la à gauche, ou colle-la avec <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p>
+          <button class="btn" type="button" id="pick"><span data-icon="upload" style="display:inline-flex"></span>Choisir des images</button>
+        </div>
+        <div class="cmp" id="cmp" hidden>
+          <img id="before" alt="Image d'origine">
+          <img id="after" class="after" alt="Image compressée">
+          <span class="line"></span><span class="knob" data-icon="swap"></span>
+          <span class="tag l">Original</span><span class="tag r">Compressée</span>
+          <input type="range" id="pos" min="0" max="100" value="50" aria-label="Comparer l'original et l'image compressée">
+        </div>
+        <div class="busy" id="busy"><span><i></i>Compression…</span></div>
+      </div>
+
+      <div class="stats" id="stats" hidden>
+        <div class="stat"><span>Avant</span><b id="sBefore">–</b><small id="sBeforeDim">–</small></div>
+        <div class="stat"><span>Après</span><b id="sAfter">–</b><small id="sAfterDim">–</small></div>
+        <div class="stat gain" id="sGainBox"><span>Gain</span><b id="sGain">–</b><small id="sGainTxt">–</small></div>
+      </div>
+
+      <div class="bar" id="bar" hidden>
+        <div class="msg" id="msg"></div>
+        <div class="btns">
+          <button class="btn" id="dl" type="button"><span data-icon="download" style="display:inline-flex"></span>Télécharger</button>
+        </div>
+      </div>
+
+      <div class="files" id="filesBox" hidden>
+        <div class="files-head">
+          <h3 id="filesTitle">Tes images</h3>
+          <div class="btns">
+            <button class="btn ghost" id="clear" type="button"><span data-icon="trash" style="display:inline-flex"></span>Tout effacer</button>
+            <button class="btn ghost" id="zip" type="button"><span data-icon="download" style="display:inline-flex"></span>Télécharger (.zip)</button>
+          </div>
+        </div>
+        <div class="files" id="files"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+    <h2>Quel poids viser pour une image ?</h2>
+    <p>Ces repères donnent un bon équilibre entre netteté et légèreté. Pour un formulaire en ligne, la limite exacte est toujours indiquée à côté du champ d'envoi : choisis « Poids à atteindre » et entre ce chiffre.</p>
+    <div class="table-wrap"><table class="sizes">
+      <thead><tr><th>Usage</th><th>Taille conseillée</th><th>Format</th><th>Poids visé</th></tr></thead>
+      <tbody>
+        <tr><td>Image pleine largeur d'un site</td><td>1920 px</td><td>WebP ou JPG</td><td>moins de 300 Ko</td></tr>
+        <tr><td>Image dans un article de blog</td><td>1280 px</td><td>WebP ou JPG</td><td>moins de 150 Ko</td></tr>
+        <tr><td>Photo jointe à un e-mail</td><td>1920 px</td><td>JPG</td><td>moins de 1 Mo</td></tr>
+        <tr><td>Pièce justificative, CV, dossier</td><td>1920 px</td><td>JPG</td><td>selon la limite du site</td></tr>
+        <tr><td>Fiche produit e-commerce</td><td>1280 px</td><td>WebP ou JPG</td><td>moins de 200 Ko</td></tr>
+        <tr><td>Miniature, vignette, avatar</td><td>800 px</td><td>WebP ou JPG</td><td>moins de 50 Ko</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>JPG, WebP ou PNG : lequel choisir ?</h2>
+    <p><strong>JPG</strong> est le format universel des photos : il s'ouvre partout et se compresse très bien. <strong>WebP</strong> donne en général un fichier 25 à 35 % plus léger que le JPG à qualité égale ; il est lu par tous les navigateurs récents, mais certains vieux logiciels ou formulaires ne l'acceptent pas encore. <strong>PNG</strong> ne perd aucune information : idéal pour un logo, une capture d'écran ou une image avec transparence, mais beaucoup plus lourd pour une photo.</p>
+    <p>Pour la plupart des photos, une qualité entre 70 et 80 est impossible à distinguer de l'original à l'écran, tout en divisant souvent le poids par trois ou plus. Fais glisser le curseur sur l'aperçu pour comparer toi-même.</p>
+
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details open><summary>Mes photos sont-elles envoyées sur un serveur ?</summary><p>Non. La compression se fait entièrement dans ton navigateur, sur ton appareil. Tes images ne transitent par aucun serveur et ne sont stockées nulle part : tu peux même couper ta connexion après avoir ouvert la page.</p></details>
+      <details><summary>Comment réduire une photo à moins de 200 Ko (ou 1 Mo) ?</summary><p>Choisis « Poids à atteindre », clique sur 200 Ko ou entre la valeur de ton choix. L'outil cherche automatiquement la meilleure qualité qui tient sous cette limite, et réduit les dimensions seulement si c'est nécessaire.</p></details>
+      <details><summary>Pourquoi mon image compressée est-elle parfois plus lourde ?</summary><p>Cela arrive avec une image déjà très optimisée, ou en passant une photo en PNG. Dans ce cas, l'outil te le signale et garde ton fichier d'origine, pour ne jamais te faire télécharger une image plus lourde.</p></details>
+      <details><summary>Que deviennent les zones transparentes ?</summary><p>Le JPG ne gère pas la transparence : elles deviennent blanches. Choisis WebP ou PNG pour la conserver.</p></details>
+      <details><summary>Les informations de la photo (EXIF, GPS) sont-elles gardées ?</summary><p>Non, elles sont retirées : date, modèle d'appareil et position GPS disparaissent du fichier compressé. C'est un plus pour ta vie privée quand tu partages une photo. L'orientation, elle, est appliquée à l'image avant compression.</p></details>
+      <details><summary>Et les photos HEIC de l'iPhone ?</summary><p>La plupart des navigateurs ne savent pas lire le HEIC. Sur iPhone, ouvre la page dans Safari : la photo est convertie automatiquement à l'envoi. Sinon, règle l'appareil photo sur « Le plus compatible » pour enregistrer en JPG.</p></details>
+    </div>
+
+    <h2>D'autres outils</h2>
+  </div>
+  <div class="related" id="related"></div>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© 2026 Outils pratiques — gratuit, sans compte, sans pistage.</span>
+  <a href="/">Voir tous les outils</a>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/assets/icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S={mode:"q",q:75,t:500,type:"image/jpeg",max:0,items:[],cur:-1,run:0};
+const EXT={"image/jpeg":"jpg","image/webp":"webp","image/png":"png"};
+const NAME={"image/jpeg":"JPG","image/webp":"WebP","image/png":"PNG","image/gif":"GIF","image/bmp":"BMP","image/avif":"AVIF"};
+
+// ---------- utilitaires ----------
+const fmtB=b=>b<1000?b+" o":b<1e6?(b/1000).toLocaleString("fr-FR",{maximumFractionDigits:b<1e4?1:0})+" Ko":(b/1e6).toLocaleString("fr-FR",{maximumFractionDigits:2})+" Mo";
+const pct=(a,b)=>Math.round((1-b/a)*100);
+let toastT;
+function toast(msg,ic="check"){const t=$("toast");t.innerHTML=icon(ic)+"<span></span>";t.lastChild.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+function press(box,el){box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===el))}
+const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
+
+// Le navigateur sait-il encoder en WebP ? (Safari ancien : non)
+let webpOK=true;
+(()=>{const c=document.createElement("canvas");c.width=c.height=1;webpOK=c.toDataURL("image/webp").startsWith("data:image/webp");
+  if(!webpOK){const b=document.querySelector('#fmt [data-f="image/webp"]');b.disabled=true;b.title="Ton navigateur ne sait pas créer de WebP";b.querySelector("small").textContent="non pris en charge"}})();
+
+// ---------- compression ----------
+function render(img,scale,type){
+  const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d");
+  if(type==="image/jpeg"){x.fillStyle="#fff";x.fillRect(0,0,w,h)}
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
+  // Réduction progressive par moitiés pour une image nette
+  if(scale<.5){let src=img,sw=img.naturalWidth,sh=img.naturalHeight;
+    while(sw*.5>w){const t=document.createElement("canvas");t.width=Math.round(sw*.5);t.height=Math.round(sh*.5);
+      const tx=t.getContext("2d");tx.imageSmoothingQuality="high";tx.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
+    x.drawImage(src,0,0,w,h)}
+  else x.drawImage(img,0,0,w,h);
+  return c;
+}
+async function compress(it){
+  const img=it.img,big=Math.max(img.naturalWidth,img.naturalHeight);
+  let scale=S.max&&big>S.max?S.max/big:1,type=S.type,blob,q=null;
+  if(S.mode==="q"||type==="image/png"){
+    const c=render(img,scale,type);blob=await toBlob(c,type,S.q/100);if(type!=="image/png")q=S.q;
+    if(S.mode==="t"&&type==="image/png"){ // PNG + poids cible : on réduit les dimensions
+      for(let i=0;i<8&&blob.size>S.t*1000;i++){scale*=Math.max(.5,Math.sqrt(S.t*1000/blob.size)*.95);blob=await toBlob(render(img,scale,type),type)}
+    }
+  }else{
+    const limit=S.t*1000;
+    for(let pass=0;pass<8;pass++){
+      const c=render(img,scale,type);
+      let lo=5,hi=95,best=null;
+      const top=await toBlob(c,type,.95);
+      if(top.size<=limit){best={b:top,q:95}}
+      else{for(let i=0;i<7;i++){const m=Math.round((lo+hi)/2),b=await toBlob(c,type,m/100);
+        if(b.size<=limit){best={b,q:m};lo=m+1}else hi=m-1;if(lo>hi)break}}
+      if(best&&(best.q>=40||pass>0&&best.q>=20||scale<.08)){blob=best.b;q=best.q;break}
+      // Qualité trop basse : on réduit plutôt les dimensions
+      const probe=best?best.b.size:(await toBlob(c,type,.4)).size;
+      scale*=best?.85:Math.max(.4,Math.min(.9,Math.sqrt(limit/probe)*.95));
+      if(pass===7){blob=best?best.b:await toBlob(c,type,.2);q=best?best.q:20}
+    }
+  }
+  const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+  // Jamais plus lourd que l'original sans raison
+  const kept=blob.size>=it.file.size&&scale===1&&it.file.type===type;
+  return {blob:kept?it.file:blob,w:kept?img.naturalWidth:w,h:kept?img.naturalHeight:h,q,kept,type:kept?it.file.type:type,over:S.mode==="t"&&blob.size>S.t*1000};
+}
+
+// ---------- fichiers ----------
+function loadImg(url){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url})}
+async function add(files){
+  files=[...files].filter(f=>f&&(f.type.startsWith("image/")||/\.(heic|heif)$/i.test(f.name)));
+  if(!files.length)return;
+  let bad=0;const start=S.items.length;
+  for(const f of files){
+    const url=URL.createObjectURL(f);
+    try{const img=await loadImg(url);S.items.push({file:f,url,img,res:null,outUrl:null})}
+    catch{URL.revokeObjectURL(url);bad++}
+  }
+  if(bad)toast(bad===1?"Une image n'a pas pu être lue (HEIC ?)":bad+" images n'ont pas pu être lues","x");
+  if(S.items.length>start){S.cur=start;refresh();processAll()}
+}
+function base(n){return (n.replace(/\.[^.]+$/,"").replace(/[^\p{L}\p{N}_-]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,50))||"image"}
+function outName(it){return base(it.file.name)+"-compresse."+(EXT[it.res.type]||"jpg")}
+
+let timer;
+function schedule(){clearTimeout(timer);timer=setTimeout(processAll,180)}
+async function processAll(){
+  if(!S.items.length)return;
+  const run=++S.run;
+  $("busy").classList.add("on");
+  const order=[S.cur,...S.items.keys()].filter((v,i,a)=>a.indexOf(v)===i);
+  for(const i of order){
+    const it=S.items[i];if(!it)continue;
+    const res=await compress(it);
+    if(run!==S.run)return;
+    if(it.outUrl)URL.revokeObjectURL(it.outUrl);
+    it.res=res;it.outUrl=URL.createObjectURL(res.blob);
+    if(i===S.cur){show();$("busy").classList.remove("on")}
+    renderList();
+  }
+  $("busy").classList.remove("on");
+}
+
+// ---------- affichage ----------
+function refresh(){
+  const has=S.items.length>0;
+  $("empty").hidden=has;$("cmp").hidden=!has;$("stats").hidden=!has;$("bar").hidden=!has;$("filesBox").hidden=S.items.length<2;
+  $("drop").classList.toggle("has",has);
+  $("dropTxt").innerHTML=has?`<b>${S.items.length} image${S.items.length>1?"s":""}</b><br><small>Clique ou glisse pour en ajouter</small>`:`<b>Glisse tes images ici</b><br>ou clique pour les choisir<br><small>JPG, PNG, WebP · plusieurs à la fois</small>`;
+  if(has){const it=S.items[S.cur];$("before").src=it.url;$("after").src=it.outUrl||it.url;show()}
+  renderList();
+}
+function show(){
+  const it=S.items[S.cur];if(!it)return;
+  const r=it.res,o=it.file.size;
+  $("before").src=it.url;
+  $("sBefore").textContent=fmtB(o);$("sBeforeDim").textContent=it.img.naturalWidth+" × "+it.img.naturalHeight+" · "+(NAME[it.file.type]||"image");
+  if(!r){$("sAfter").textContent="…";$("sGain").textContent="…";return}
+  $("after").src=it.outUrl;
+  $("sAfter").textContent=fmtB(r.blob.size);$("sAfterDim").textContent=r.w+" × "+r.h+" · "+NAME[r.type]+(r.q&&!r.kept?" "+r.q:"");
+  const g=pct(o,r.blob.size);
+  $("sGain").textContent=r.kept?"0 %":g<0?"+"+(-g)+" %":"−"+g+" %";
+  $("sGainTxt").textContent=r.kept?"original gardé":g<0?"plus lourd en "+NAME[r.type]:(o/r.blob.size>=1.95?(o/r.blob.size).toLocaleString("fr-FR",{maximumFractionDigits:1})+" fois plus léger":fmtB(o-r.blob.size)+" en moins");
+  $("sGainBox").classList.toggle("bad",r.kept||g<=0);
+  let m;
+  if(r.kept)m="<b>Cette image est déjà bien optimisée.</b> La recompresser l'alourdirait : on te rend l'original.";
+  else if(g<0)m="<b>Ce format alourdit l'image.</b> Essaie JPG ou WebP, ou une taille plus petite.";
+  else if(r.over)m="<b>Impossible d'atteindre "+fmtB(S.t*1000)+"</b> sans abîmer l'image : voici le plus léger possible.";
+  else if(S.mode==="t")m="Sous la limite de <b>"+fmtB(S.t*1000)+"</b>"+(r.w<it.img.naturalWidth&&!S.max?", dimensions réduites pour y arriver.":", avec la meilleure qualité possible.");
+  else m="Fais glisser le curseur sur l'image pour comparer.";
+  $("msg").innerHTML=m;
+  $("dl").innerHTML=icon("download")+(S.items.length>1?"Télécharger celle-ci":"Télécharger");
+}
+function renderList(){
+  if(S.items.length<2){$("files").innerHTML="";return}
+  const tot=S.items.reduce((a,it)=>a+it.file.size,0),done=S.items.every(it=>it.res),totAfter=S.items.reduce((a,it)=>a+(it.res?it.res.blob.size:it.file.size),0);
+  $("filesTitle").textContent=done?`${S.items.length} images · ${fmtB(tot)} → ${fmtB(totAfter)}`:`${S.items.length} images · compression…`;
+  $("files").innerHTML=S.items.map((it,i)=>{const r=it.res,g=r?pct(it.file.size,r.blob.size):0;
+    return `<div class="file" role="button" tabindex="0" data-i="${i}" aria-current="${i===S.cur}"><img src="${it.url}" alt=""><span class="nm"><b></b><small>${fmtB(it.file.size)} → ${r?fmtB(r.blob.size):"…"}</small></span><span class="pct${!r||r.kept||g<=0?" flat":""}">${r?(r.kept?"original":g<0?"+"+(-g)+" %":"−"+g+" %"):"…"}</span><button class="icon-btn" type="button" data-dl="${i}" aria-label="Télécharger cette image"${r?"":" disabled"}>${icon("download")}</button></div>`}).join("");
+  [...$("files").children].forEach((el,i)=>el.querySelector("b").textContent=S.items[i].file.name);
+}
+
+// ---------- téléchargements ----------
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function dlOne(i){const it=S.items[i];if(!it||!it.res)return;save(it.res.blob,it.res.kept?it.file.name:outName(it));toast("Téléchargée : "+fmtB(it.res.blob.size),"download")}
+let zipLib;
+function loadZip(){return zipLib||(zipLib=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";s.onload=()=>ok(window.JSZip);s.onerror=()=>{zipLib=null;ko()};document.head.appendChild(s)}))}
+$("zip").onclick=async()=>{
+  if(!S.items.every(it=>it.res)){toast("Patiente, la compression n'est pas finie","productivite");return}
+  const b=$("zip"),old=b.innerHTML;b.disabled=true;b.textContent="Préparation…";
+  try{const JSZip=await loadZip(),z=new JSZip(),used={};
+    S.items.forEach(it=>{let n=it.res.kept?it.file.name:outName(it);if(used[n]){const k=used[n]++;n=n.replace(/(\.\w+)$/,"-"+(k+1)+"$1")}else used[n]=1;z.file(n,it.res.blob)});
+    save(await z.generateAsync({type:"blob"}),"images-compressees.zip");toast(S.items.length+" images téléchargées","download")}
+  catch{toast("Archive impossible : télécharge les images une par une","x")}
+  b.disabled=false;b.innerHTML=old;
+};
+$("dl").onclick=()=>dlOne(S.cur);
+$("clear").onclick=()=>{S.items.forEach(it=>{URL.revokeObjectURL(it.url);it.outUrl&&URL.revokeObjectURL(it.outUrl)});S.items=[];S.cur=-1;S.run++;refresh();toast("Liste vidée","trash")};
+$("files").addEventListener("click",e=>{const d=e.target.closest("[data-dl]");if(d){e.stopPropagation();dlOne(+d.dataset.dl);return}
+  const f=e.target.closest(".file");if(f){S.cur=+f.dataset.i;refresh()}});
+$("files").addEventListener("keydown",e=>{const f=e.target.closest(".file");if(f&&e.target===f&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.cur=+f.dataset.i;refresh();$("files").querySelector(`[data-i="${S.cur}"]`).focus()}});
+
+// ---------- réglages ----------
+function syncUI(){
+  $("qBox").hidden=S.mode!=="q";$("tBox").hidden=S.mode!=="t";
+  const png=S.type==="image/png";$("pngNote").hidden=!png;
+  $("q").disabled=png;$("qPresets").querySelectorAll("button").forEach(b=>b.disabled=png);
+  $("qPresets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.q===S.q));
+  $("tPresets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.t===S.t));
+}
+$("mode").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;S.mode=b.dataset.m;press($("mode"),b);syncUI();schedule()});
+$("qPresets").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;S.q=+b.dataset.q;$("q").value=S.q;$("qOut").textContent=S.q;syncUI();schedule()});
+$("q").addEventListener("input",e=>{S.q=+e.target.value;$("qOut").textContent=S.q;syncUI();schedule()});
+$("tPresets").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;S.t=+b.dataset.t;$("t").value=S.t;syncUI();schedule()});
+$("t").addEventListener("input",e=>{const v=+e.target.value;if(v>=5){S.t=v;syncUI();schedule()}});
+$("fmt").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||b.disabled)return;S.type=b.dataset.f;press($("fmt"),b);syncUI();schedule()});
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;S.max=+b.dataset.s;press($("sizes"),b);schedule()});
+$("pos").addEventListener("input",e=>$("cmp").style.setProperty("--pos",e.target.value+"%"));
+
+// ---------- entrée des images ----------
+$("drop").onclick=()=>$("file").click();$("pick").onclick=()=>$("file").click();
+$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+$("file").onchange=e=>{add(e.target.files);e.target.value=""};
+let depth=0;
+document.addEventListener("dragenter",e=>{if(![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();depth++;$("drop").classList.add("on")});
+document.addEventListener("dragover",e=>{e.preventDefault()});
+document.addEventListener("dragleave",()=>{if(--depth<=0){depth=0;$("drop").classList.remove("on")}});
+document.addEventListener("drop",e=>{e.preventDefault();depth=0;$("drop").classList.remove("on");add(e.dataTransfer.files)});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.items||[])].filter(x=>x.type.startsWith("image/")).map(x=>x.getAsFile());
+  if(f.length){add(f.map((x,i)=>new File([x],x.name&&x.name!=="image.png"?x.name:"image-collee-"+(S.items.length+i+1)+"."+(x.type.split("/")[1]||"png"),{type:x.type})));toast("Image collée","paste")}});
+syncUI();
+
+fetch("/tools.json").then(r=>r.json()).then(l=>{
+  const others=l.filter(t=>t.slug!=="compresser-image").sort((a,b)=>(b.categorie==="images")-(a.categorie==="images")||b.date.localeCompare(a.date)).slice(0,3);
+  const el=$("related");
+  el.innerHTML=others.map(t=>`<a class="tool-card" href="/outils/${t.slug}/"><span class="ic" style="background:var(--c-${t.categorie})">${icon(t.icone||t.categorie)}</span><h3></h3><p></p><span class="go">Utiliser l'outil ${icon("arrow")}</span></a>`).join("");
+  [...el.children].forEach((a,i)=>{a.querySelector("h3").textContent=others[i].titre;a.querySelector("p").textContent=others[i].description});
+});
+</script>
+</body>
+</html>

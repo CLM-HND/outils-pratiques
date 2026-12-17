@@ -38,5 +38,13 @@
     "categorie": "productivite",
     "icone": "calendrier",
     "date": "2026-12-10"
+  },
+  {
+    "slug": "compresser-image",
+    "titre": "Compresser une image",
+    "description": "Réduis le poids de tes photos JPG, PNG ou WebP, ou vise un poids précis (200 Ko, 1 Mo), avec comparaison avant/après.",
+    "categorie": "images",
+    "icone": "compresser",
+    "date": "2026-12-17"
   }
 ]
